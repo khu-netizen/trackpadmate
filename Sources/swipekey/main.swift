@@ -3,16 +3,17 @@ import Foundation
 import SwipeKeyCore
 
 let usage = """
-usage: swipekey [--config <path>] [--debug] [--print-default-config] [--record <dir>]
+usage: trackpadmate [--config <path>] [--debug] [--print-default-config] [--record <dir>] [--probe-clicks]
 
-  --config <path>          Config file (default: ~/.config/swipekey/config.json)
+  --config <path>          Config file (default: ~/.config/trackpadmate/config.json)
   --debug                  Log every recognized gesture
   --print-default-config   Print the built-in config as JSON and exit
   --record <dir>           Record a few guided gestures as traces for the tests, and exit
+  --probe-clicks           Log each touch session as TAP or PRESS (tap-vs-press probe), until Ctrl-C
 """
 
 func fail(_ message: String) -> Never {
-    FileHandle.standardError.write(Data("swipekey: \(message)\n".utf8))
+    FileHandle.standardError.write(Data("trackpadmate: \(message)\n".utf8))
     exit(1)
 }
 
@@ -40,6 +41,8 @@ while let arg = args.popFirst() {
     case "--record":
         guard let path = args.popFirst() else { fail("--record needs a directory") }
         Recorder.run(into: URL(fileURLWithPath: (path as NSString).expandingTildeInPath))
+    case "--probe-clicks":
+        ClickProbe.run()
     case "-h", "--help":
         print(usage)
         exit(0)
