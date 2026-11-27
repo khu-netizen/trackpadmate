@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>io.github.swipekey</string>
+    <string>io.github.khu-netizen.trackpadmate</string>
     <key>CFBundleName</key>
-    <string>Swipekey</string>
+    <string>TrackpadMate</string>
     <key>CFBundleExecutable</key>
-    <string>swipekey</string>
+    <string>trackpadmate</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundlePackageType</key>
@@ -19,7 +19,7 @@
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>NSAppleEventsUsageDescription</key>
-    <string>Swipekey reads the address of the current tab, only to keep your shortcuts quiet on the websites you excluded. It stays on this Mac.</string>
+    <string>TrackpadMate reads the address of the current tab, only to keep your shortcuts quiet on the websites you excluded. It stays on this Mac.</string>
     <!-- Background agent: no Dock icon or app menu, only the optional menu bar icon. -->
     <key>LSUIElement</key>
     <true/>

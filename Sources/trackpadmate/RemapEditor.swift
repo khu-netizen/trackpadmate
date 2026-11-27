@@ -81,7 +81,7 @@ struct RemapEditor: View {
         .frame(width: 560)
         .background(Theme.content)
         .tint(Theme.accent)
-        .alert("Swipekey", isPresented: SwiftUI.Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+        .alert("TrackpadMate", isPresented: SwiftUI.Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(error ?? "")

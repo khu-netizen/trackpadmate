@@ -1,7 +1,7 @@
 import Foundation
 import SwipeKeyCore
 
-/// `swipekey --record <dir>`: guides through a few gestures and saves each one's raw frames as a
+/// `trackpadmate --record <dir>`: guides through a few gestures and saves each one's raw frames as a
 /// trace, for the recognition tests. Runs no engine, so nothing is pressed.
 enum Recorder {
     struct Step {
@@ -37,7 +37,7 @@ enum Recorder {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         } catch { fail("can't create \(directory.path): \(error)") }
 
-        print("Pause swipekey from the menu bar first, so these gestures don't press keys.")
+        print("Pause trackpadmate from the menu bar first, so these gestures don't press keys.")
         print("Each step: do the gestures, then press Enter to save. Type r then Enter to redo a step.\n")
         var index = 0
         while index < steps.count {
@@ -60,7 +60,7 @@ enum Recorder {
             index += 1
         }
         MultitouchSource.stop()
-        print("Done. You can resume swipekey.")
+        print("Done. You can resume trackpadmate.")
         exit(0)
     }
 }

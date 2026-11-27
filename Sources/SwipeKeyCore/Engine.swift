@@ -44,7 +44,7 @@ public final class Engine {
         return enabled ? fingersByDevice.values.max() ?? 0 : 0
     }
 
-    /// False pauses swipekey: no gesture fires and no scroll is blocked (thread-safe).
+    /// False pauses trackpadmate: no gesture fires and no scroll is blocked (thread-safe).
     public var isEnabled: Bool {
         get { lock.lock(); defer { lock.unlock() }; return enabled }
         set {

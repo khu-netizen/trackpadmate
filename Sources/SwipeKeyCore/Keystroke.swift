@@ -12,8 +12,8 @@ public struct KeystrokeEvent: Equatable {
 /// (flagsChanged), then the key, then the modifiers come back up in reverse order. Some apps (Wispr Flow,
 /// many hotkey recorders) track modifier presses and ignore a key that merely carries modifier flags.
 public enum Keystroke {
-    /// Tag on every event swipekey posts ("SWKY"), so its own taps let them through untouched.
-    public static let marker: Int64 = 0x5357_4B59
+    /// Tag on every event trackpadmate posts ("TPMT"), so its own taps let them through untouched.
+    public static let marker: Int64 = 0x5450_4D54
     /// Left-hand modifier keys, in the order people press them.
     static let modifiers: [(CGEventFlags, CGKeyCode)] = [
         (.maskControl, 59), (.maskAlternate, 58), (.maskShift, 56), (.maskCommand, 55), (.maskSecondaryFn, 63),

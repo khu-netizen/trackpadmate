@@ -377,7 +377,7 @@ final class MenuSettingsTests: XCTestCase {
     }
 
     func testUpdateChangesOneSettingAndKeepsTheRest() throws {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("swipekey-\(UUID()).json")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("trackpadmate-\(UUID()).json")
         defer { try? FileManager.default.removeItem(at: url) }
         try Data(#"{ "swipeThreshold": 0.09, "bindings": [ { "gesture": { "type": "swipe", "fingers": 3, "direction": "up" }, "action": { "type": "key", "key": "return" } } ] }"#.utf8).write(to: url)
 
@@ -442,7 +442,7 @@ final class SettingsWindowSupportTests: XCTestCase {
     }
 
     func testSavingBindingsKeepsTheRestOfTheFile() throws {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("swipekey-\(UUID()).json")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("trackpadmate-\(UUID()).json")
         defer { try? FileManager.default.removeItem(at: url) }
         try Data(#"{ "swipeThreshold": 0.09, "editor": "Zed", "bindings": [] }"#.utf8).write(to: url)
         let bindings = [Binding(gesture: .pinch(fingers: 2, direction: .in), holding: ["cmd"], action: .key("@", modifiers: ["cmd"]))]
@@ -644,7 +644,7 @@ final class KeystrokeTests: XCTestCase {
         XCTAssertEqual(e?.flags.contains(.maskCommand), true)
     }
 
-    func testPostedEventsCarrySwipekeysMarker() {
+    func testPostedEventsCarryTrackpadMatesMarker() {
         let e = Keystroke.cgEvent(KeystrokeEvent(kind: .keyDown, keyCode: 49, flags: []), source: nil)
         XCTAssertEqual(e?.getIntegerValueField(.eventSourceUserData), Keystroke.marker)
     }

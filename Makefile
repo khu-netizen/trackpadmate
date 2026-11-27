@@ -1,11 +1,11 @@
-LABEL      := io.github.swipekey
-APP        := $(HOME)/Applications/Swipekey.app
-APP_BIN    := $(APP)/Contents/MacOS/swipekey
+LABEL      := io.github.khu-netizen.trackpadmate
+APP        := $(HOME)/Applications/TrackpadMate.app
+APP_BIN    := $(APP)/Contents/MacOS/trackpadmate
 # Command-line shortcut to the app's executable (for --debug, --print-default-config).
-BIN        := $(HOME)/.local/bin/swipekey
+BIN        := $(HOME)/.local/bin/trackpadmate
 PLIST      := $(HOME)/Library/LaunchAgents/$(LABEL).plist
-CONFIG     := $(HOME)/.config/swipekey/config.json
-LOG        := $(HOME)/Library/Logs/swipekey.log
+CONFIG     := $(HOME)/.config/trackpadmate/config.json
+LOG        := $(HOME)/Library/Logs/trackpadmate.log
 DOMAIN     := gui/$(shell id -u)
 # A real certificate (Apple Development or Developer ID) makes macOS keep the Accessibility
 # grant across rebuilds. Without one, the app is ad-hoc signed and must be re-allowed after
@@ -28,26 +28,26 @@ test:
 BUILD_ID   := $(APP)/Contents/Resources/build-id
 
 app: build
-	@id=$$(cat .build/release/swipekey support/Info.plist support/AppIcon.icns | shasum -a 256 | cut -d' ' -f1); \
+	@id=$$(cat .build/release/trackpadmate support/Info.plist support/AppIcon.icns | shasum -a 256 | cut -d' ' -f1); \
 	if [ "$$(cat $(BUILD_ID) 2>/dev/null)" = "$$id" ] && codesign --verify $(APP) 2>/dev/null; then \
-		echo "Swipekey.app is up to date: keeping it (and its Accessibility grant)."; \
+		echo "TrackpadMate.app is up to date: keeping it (and its Accessibility grant)."; \
 	else \
 		set -e; \
 		rm -rf $(APP); \
 		install -d $(APP)/Contents/MacOS $(APP)/Contents/Resources; \
 		install -m 644 support/Info.plist $(APP)/Contents/Info.plist; \
-		install -m 755 .build/release/swipekey $(APP_BIN); \
+		install -m 755 .build/release/trackpadmate $(APP_BIN); \
 		install -m 644 support/AppIcon.icns $(APP)/Contents/Resources/AppIcon.icns; \
 		echo "$$id" > $(BUILD_ID); \
 		codesign --force --sign "$(SIGN_IDENTITY)" --identifier $(LABEL) $(APP); \
 		if [ "$(SIGN_IDENTITY)" = "-" ]; then \
-			echo "Swipekey.app updated, signed ad hoc: turn Swipekey off and on in Accessibility, then run make restart."; \
+			echo "TrackpadMate.app updated, signed ad hoc: turn TrackpadMate off and on in Accessibility, then run make restart."; \
 		else \
-			echo "Swipekey.app updated, signed with $(SIGN_IDENTITY)."; \
+			echo "TrackpadMate.app updated, signed with $(SIGN_IDENTITY)."; \
 		fi; \
 	fi
 
-## Installs Swipekey.app, a default config and a LaunchAgent that starts it at login.
+## Installs TrackpadMate.app, a default config and a LaunchAgent that starts it at login.
 install: app
 	install -d $(dir $(BIN)) $(dir $(PLIST)) $(dir $(CONFIG))
 	ln -sf $(APP_BIN) $(BIN)
@@ -58,7 +58,7 @@ install: app
 	@# bootout is asynchronous: wait until the old agent is gone before loading the new one.
 	@while launchctl print $(DOMAIN)/$(LABEL) >/dev/null 2>&1; do sleep 0.2; done
 	launchctl bootstrap $(DOMAIN) $(PLIST)
-	@echo "Installed. Allow Swipekey in Accessibility (make permissions), then run: make restart"
+	@echo "Installed. Allow TrackpadMate in Accessibility (make permissions), then run: make restart"
 
 uninstall:
 	@launchctl bootout $(DOMAIN)/$(LABEL) 2>/dev/null || true
@@ -72,7 +72,7 @@ restart:
 logs:
 	tail -f $(LOG)
 
-## Opens the Accessibility settings and reveals Swipekey.app to drag into the list.
+## Opens the Accessibility settings and reveals TrackpadMate.app to drag into the list.
 permissions:
 	open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
 	open -R $(APP)

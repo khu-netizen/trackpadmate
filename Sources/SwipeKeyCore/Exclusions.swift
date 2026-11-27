@@ -165,7 +165,7 @@ public final class Foreground {
     private var timer: Timer?
     private var reading = false
     private var reported: Set<String> = []
-    private let queue = DispatchQueue(label: "swipekey.browser-url")
+    private let queue = DispatchQueue(label: "trackpadmate.browser-url")
     /// What's worth a line in the log. Addresses never go there.
     public var onLog: ((String) -> Void)?
 

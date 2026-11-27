@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 /// Decides which scroll events to swallow. With system gestures off, macOS turns a three-finger
-/// swipe into ordinary scrolling, so the window under the cursor scrolls while swipekey acts.
+/// swipe into ordinary scrolling, so the window under the cursor scrolls while trackpadmate acts.
 public struct ScrollFilter {
     // CGScrollPhase and CGMomentumScrollPhase raw values.
     public static let phaseBegan: Int64 = 1, phaseEnded: Int64 = 4, phaseCancelled: Int64 = 8
@@ -35,7 +35,7 @@ public struct ScrollFilter {
 }
 
 /// Applies a ScrollFilter to the real scroll events through a session event tap.
-/// Needs the same Accessibility permission swipekey already uses to post keystrokes.
+/// Needs the same Accessibility permission trackpadmate already uses to post keystrokes.
 public final class ScrollBlocker {
     private var filter: ScrollFilter
     private let fingers: () -> Int

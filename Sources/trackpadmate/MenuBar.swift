@@ -4,7 +4,7 @@ import SwipeKeyCore
 /// The icon in the menu bar and its menu: status, pause, last gesture, bindings, config and log.
 /// The menu is rebuilt each time it opens, so it always shows the current state.
 final class MenuBar: NSObject, NSMenuDelegate {
-    static let logURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/swipekey.log")
+    static let logURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/trackpadmate.log")
 
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let store: ConfigStore
@@ -14,7 +14,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
     private var canPostEvents = CGPreflightPostEventAccess()
     private var permissionTimer: Timer?
 
-    /// `reload` restarts swipekey with the config file as it is now.
+    /// `reload` restarts trackpadmate with the config file as it is now.
     init(store: ConfigStore, reload: @escaping () -> Void, openSettings: @escaping () -> Void) {
         self.store = store
         self.reload = reload
@@ -50,7 +50,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
     private func refreshIcon() {
         guard let button = item.button else { return }
         let symbol = canPostEvents ? "hand.draw" : "exclamationmark.triangle"
-        if let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Swipekey") {
+        if let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "TrackpadMate") {
             button.image = image
             button.title = ""
         } else {
@@ -58,7 +58,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
             button.title = "SK"
         }
         button.appearsDisabled = !store.engine.isEnabled
-        button.toolTip = "Swipekey: \(status)"
+        button.toolTip = "TrackpadMate: \(status)"
     }
 
     private var status: String {
@@ -71,7 +71,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         let config = store.config
         menu.removeAllItems()
-        menu.addItem(disabled("Swipekey: \(status)"))
+        menu.addItem(disabled("TrackpadMate: \(status)"))
         if !canPostEvents {
             menu.addItem(action("Open Accessibility settings…", #selector(openAccessibility)))
         }
@@ -97,7 +97,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
         log.isEnabled = FileManager.default.fileExists(atPath: Self.logURL.path)
         menu.addItem(log)
         menu.addItem(.separator())
-        menu.addItem(action("Quit Swipekey", #selector(quit)))
+        menu.addItem(action("Quit TrackpadMate", #selector(quit)))
     }
 
     private func editorsMenu() -> NSMenu {
@@ -163,13 +163,13 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     @objc private func quit() {
         MultitouchSource.stop()
-        // A clean exit: the LaunchAgent only relaunches swipekey after a crash.
+        // A clean exit: the LaunchAgent only relaunches trackpadmate after a crash.
         exit(0)
     }
 
     static func show(_ error: Error) {
         let alert = NSAlert()
-        alert.messageText = "Swipekey"
+        alert.messageText = "TrackpadMate"
         alert.informativeText = "\(error)"
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()

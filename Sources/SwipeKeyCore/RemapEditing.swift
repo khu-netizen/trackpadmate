@@ -46,7 +46,7 @@ public struct RemapDraft: Equatable {
         )
     }
 
-    /// Why swipekey would refuse it, e.g. a key name typed by hand that doesn't exist. Nil when
+    /// Why trackpadmate would refuse it, e.g. a key name typed by hand that doesn't exist. Nil when
     /// fine or still incomplete.
     public var error: String? {
         guard let candidate else { return nil }

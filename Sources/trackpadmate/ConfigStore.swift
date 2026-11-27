@@ -71,7 +71,7 @@ final class ConfigStore: ObservableObject {
         if remapsChanged { try applyRemaps?(fresh.remaps) }
     }
 
-    /// Throws what swipekey would refuse in these remaps.
+    /// Throws what trackpadmate would refuse in these remaps.
     private static func check(_ remaps: [KeyRemap]) throws {
         _ = try KeyRemapper(remaps)
         _ = try DoubleTapper(remaps)
@@ -168,7 +168,7 @@ final class ConfigStore: ObservableObject {
         }
     }
 
-    /// Without a config file swipekey runs on defaults; write them out so there is something to change.
+    /// Without a config file trackpadmate runs on defaults; write them out so there is something to change.
     private func ensureFile() throws {
         guard !FileManager.default.fileExists(atPath: url.path) else { return }
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

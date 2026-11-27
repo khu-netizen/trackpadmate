@@ -52,7 +52,7 @@ struct KeysView: View {
         .sheet(item: $editing) { target in
             RemapEditor(store: store, original: target.original, hint: target.index)
         }
-        .alert("Swipekey", isPresented: SwiftUI.Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+        .alert("TrackpadMate", isPresented: SwiftUI.Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(error ?? "")

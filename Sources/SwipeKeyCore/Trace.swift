@@ -1,6 +1,6 @@
 import Foundation
 
-/// Touch frames recorded from a real trackpad (`swipekey --record`), replayed by the tests.
+/// Touch frames recorded from a real trackpad (`trackpadmate --record`), replayed by the tests.
 /// `expect` is the gesture every session of the trace is meant to be, or nil for movements that
 /// must fire nothing (scrolling).
 public struct Trace: Equatable {

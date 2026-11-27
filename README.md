@@ -1,6 +1,8 @@
 <img src=".github/assets/icon.svg" width="72" alt="">
 
-# swipekey
+# TrackpadMate
+
+Forked from [Snouzy/swipekey](https://github.com/Snouzy/swipekey) — thank you for the foundation. Upstream tunes swipes with strict no-misfire rules; this fork explores light taps, physical presses, and mouse actions instead, and is maintained separately.
 
 Gestures and keys, your way, on Mac. Turn trackpad gestures into keystrokes and commands, and remap keys, per app or per site. Three fingers up, and it presses Return.
 
@@ -8,7 +10,7 @@ One small background app, one JSON file, no account, no subscription. The code i
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-141a2e)](LICENSE)
 [![macOS 13+](https://img.shields.io/badge/macOS-13%2B-2346d8)](#run-it)
-[![CI](https://github.com/Snouzy/swipekey/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Snouzy/swipekey/actions/workflows/ci.yml)
+[![CI](https://github.com/khu-netizen/trackpadmate/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/khu-netizen/trackpadmate/actions/workflows/ci.yml)
 
 [Run it](#run-it) · [Settings](#settings-window) · [Configure](#configure) · [Extend it](#extend-it) · [License](LICENSE)
 
@@ -18,7 +20,7 @@ https://github.com/user-attachments/assets/8ae8eca5-6d44-4450-a904-4cdcdbf22462
 
 ## Why
 
-I wanted a three-finger swipe up to press Return. macOS can't map a gesture to a key, and the tool that can, BetterTouchTool, is paid and closed for what is one line of configuration. The open-source options I found were abandoned or did something else. So swipekey does that one thing, and is built so the next gesture or action is a small addition, not a rewrite.
+I wanted a three-finger swipe up to press Return. macOS can't map a gesture to a key, and the tool that can, BetterTouchTool, is paid and closed for what is one line of configuration. The open-source options I found were abandoned or did something else. So trackpadmate does that one thing, and is built so the next gesture or action is a small addition, not a rewrite.
 
 ## How it works
 
@@ -93,7 +95,7 @@ Everything in the config can be changed here without touching the JSON, and ever
 
 ## Configure
 
-`~/.config/swipekey/config.json`, then *Reload config* in the menu (or `make restart`):
+`~/.config/trackpadmate/config.json`, then *Reload config* in the menu (or `make restart`):
 
 ```json
 {
@@ -114,16 +116,16 @@ Everything in the config can be changed here without touching the JSON, and ever
 
 | Field | Values |
 |---|---|
-| `gesture` | `swipe` with `fingers` (2 and up) and `direction` (`up`, `down`, `left`, `right`), or `pinch` with `fingers` (2 and up) and `direction` (`in` toward the centre, `out` apart) |
+| `gesture` | `swipe` with `fingers` (2 and up) and `direction` (`up`, `down`, `left`, `right`); `pinch` with `fingers` (2 and up) and `direction` (`in` toward the centre, `out` apart); or `tap` with `fingers`, `taps` (1 for now) and `pressure` (`light` for a touch without clicking, `firm` for a physical press) |
 | `holding` | optional: modifier keys you hold on the keyboard during the gesture (`cmd`, `shift`, `option`, `control`). The binding fires only with exactly those held, so a plain swipe and a ⌘ + swipe can do different things |
 | `threshold` | optional, per binding: how far this gesture must go (same units as `swipeThreshold` / `pinchThreshold`), usually set with *Teach…* in Settings. When missing, the global value is used |
-| `action` | `key` with `key` and optional `modifiers` (`cmd`, `shift`, `option`, `control`, `fn`), or `shell` with `command` |
+| `action` | `key` with `key` and optional `modifiers` (`cmd`, `shift`, `option`, `control`, `fn`); `shell` with `command`; or `mouse` with `button` (`left`, `middle`, `right`), clicked where the cursor is |
 | `key` | `a`–`z`, `0`–`9`, punctuation, `return`, `enter`, `tab`, `space`, `delete`, `escape`, arrows, `home`, `end`, `pageup`, `pagedown`, `f1`–`f12`, or a numeric key code. Characters follow your keyboard layout: `z` is the key that types z, on QWERTY, AZERTY, QWERTZ or Dvorak |
 | `swipeThreshold` | how far the fingers travel before it fires, as a fraction of the trackpad (default `0.12`) |
 | `pinchThreshold` | how much the fingers close or spread before a pinch fires, as a fraction of the trackpad (default `0.05`) |
 | `blockScrollWithFingers` | swallow scrolling while this many fingers (or more) touch the trackpad, so a swipe doesn't also scroll the window underneath (default `3`, `0` turns it off) |
 | `menuBarIcon` | show the menu bar icon (default `true`, also in the settings window). Set it back to `true` and `make restart` if you hid it and want it back |
-| `dockIcon` | show an icon in the Dock; a click on it opens the settings, and Quit in the Dock only removes the icon: Swipekey stays in the menu bar, and the icon comes back when you open the settings or log in again (default `false`, also in the settings window) |
+| `dockIcon` | show an icon in the Dock; a click on it opens the settings, and Quit in the Dock only removes the icon: TrackpadMate stays in the menu bar, and the icon comes back when you open the settings or log in again (default `false`, also in the settings window) |
 | `editor` | app that *Edit config…* opens the file with, e.g. `"Cursor"` or `"Visual Studio Code"` (default: your default app for JSON). Also set from the menu's *Open config with* |
 | `remaps` | key events to rewrite: `from` (`key`, optional exact `modifiers`, optional `app` name or bundle id of the sender, optional `taps`: 2 for a double tap, optional `inApp`: only while this app is in front, or `url`: only on this website, with the same patterns as `exclusions`) → `to` (`key`, `modifiers`). Rewritten in place before any app sees them; no cost when empty. See the recipes below |
 | `exclusions` | where shortcuts stay quiet: `app` (name or bundle id of the app in front) or `url` (see below), with optional `only`: the shortcuts concerned, named as in the settings window (`@@`, `shift+cmd+a`, `3-finger swipe up`). Without `only`, all of them. A remap limited to an app or a website still works there. No cost when empty |
@@ -320,18 +322,18 @@ These recipes can also be made in Settings → *Keys*. `remaps` sits next to `bi
 
 - `Sources/CMultitouch/`: the C bridge that loads `MultitouchSupport` and forwards touch frames.
 - `Sources/SwipeKeyCore/`: gestures, recognizers, actions, config and the engine.
-- `Sources/swipekey/`: the command-line entry point.
+- `Sources/trackpadmate/`: the command-line entry point.
 - `support/`: the app's `Info.plist` and the LaunchAgent template.
 - `Tests/`: unit tests for recognition and config.
 
 ## Caveats
 
 - `MultitouchSupport` is private Apple API. It has been stable for over a decade and many tools rely on it, but a macOS update could break it.
-- `make install` signs the app with your Apple Development or Developer ID certificate when your keychain has one, and macOS then keeps the Accessibility grant across updates. Without a certificate the app is signed ad hoc, and macOS ties the grant to that exact build: after each update, turn Swipekey off and on in the Accessibility list, then `make restart`. Either way, `make install` only replaces the app when the code changed.
-- macOS still sees the gesture. If a system gesture uses the same fingers and direction, both fire. With those gestures off, macOS treats a three-finger swipe as plain scrolling: swipekey swallows that scrolling (see `blockScrollWithFingers`).
+- `make install` signs the app with your Apple Development or Developer ID certificate when your keychain has one, and macOS then keeps the Accessibility grant across updates. Without a certificate the app is signed ad hoc, and macOS ties the grant to that exact build: after each update, turn TrackpadMate off and on in the Accessibility list, then `make restart`. Either way, `make install` only replaces the app when the code changed.
+- macOS still sees the gesture. If a system gesture uses the same fingers and direction, both fire. With those gestures off, macOS treats a three-finger swipe as plain scrolling: trackpadmate swallows that scrolling (see `blockScrollWithFingers`).
 - An excluded gesture runs nothing, but multi-finger scrolling is still swallowed there (see `blockScrollWithFingers`).
 - A bound press swallows the native click it replaces, so click-drag with that many fingers down stops working. Only bound, non-excluded presses drop; 1- and 2-finger clicks always pass through.
 
 ## License
 
-Copyright (C) 2026 Snouzy and the swipekey contributors. [MIT](LICENSE).
+Copyright (C) 2026 Snouzy and the swipekey contributors; fork modifications by khu-netizen. [MIT](LICENSE).

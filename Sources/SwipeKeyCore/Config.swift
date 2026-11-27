@@ -97,7 +97,7 @@ public struct Config: Codable, Equatable {
 
     public static var defaultURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".config/swipekey/config.json")
+            .appendingPathComponent(".config/trackpadmate/config.json")
     }
 
     public static func load(from url: URL) throws -> Config {

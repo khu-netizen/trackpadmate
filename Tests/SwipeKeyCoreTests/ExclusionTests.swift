@@ -139,7 +139,7 @@ final class DockIconConfigTests: XCTestCase {
 }
 
 final class DockQuitTests: XCTestCase {
-    func testQuittingFromTheDockKeepsSwipekeyInTheMenuBar() {
+    func testQuittingFromTheDockKeepsTrackpadMateInTheMenuBar() {
         XCTAssertTrue(DockQuit.staysInMenuBar(menuBarIcon: true, systemReason: nil))
     }
     func testLoggingOutOrShuttingDownIsNeverHeldBack() {

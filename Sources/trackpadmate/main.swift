@@ -95,7 +95,7 @@ guard let deviceCount = MultitouchSource.start(engine) else {
     fail("could not load MultitouchSupport.framework")
 }
 if deviceCount == 0 { fail("no multitouch device found") }
-log("swipekey running on \(deviceCount) device(s) with \(config.bindings.count) binding(s).")
+log("trackpadmate running on \(deviceCount) device(s) with \(config.bindings.count) binding(s).")
 
 // Rewrite key events listed in "remaps" (only installed once there are some: zero cost otherwise).
 var keyRemapTap: KeyRemapTap?
@@ -159,7 +159,7 @@ workspaceCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: ni
     _ = MultitouchSource.start(engine)
 }
 
-/// Restarts swipekey in place with the config file as it is now, so every setting applies.
+/// Restarts trackpadmate in place with the config file as it is now, so every setting applies.
 /// The config is checked first: a broken file keeps the running instance and says why.
 func reloadConfig() throws {
     if FileManager.default.fileExists(atPath: configURL.path) {

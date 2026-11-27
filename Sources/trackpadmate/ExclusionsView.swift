@@ -48,7 +48,7 @@ struct ExclusionsView: View {
         .sheet(item: $editing) { target in
             ExclusionEditor(store: store, index: target.index, original: target.original)
         }
-        .alert("Swipekey", isPresented: SwiftUI.Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+        .alert("TrackpadMate", isPresented: SwiftUI.Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(error ?? "")

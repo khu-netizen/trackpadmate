@@ -35,7 +35,7 @@ struct SensitivityView: View {
             }
         }
         .capturingTouches(lab, swipe: swipe, pinch: pinch)
-        .alert("Swipekey", isPresented: SwiftUI.Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+        .alert("TrackpadMate", isPresented: SwiftUI.Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(error ?? "")

@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import SwipeKeyCore
 
-/// The "Swipekey Settings…" window. One instance, reused: closing only hides it.
+/// The "TrackpadMate Settings…" window. One instance, reused: closing only hides it.
 final class SettingsWindow {
     private let store: ConfigStore
     private var window: NSWindow?
@@ -19,7 +19,7 @@ final class SettingsWindow {
                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                 backing: .buffered, defer: false
             )
-            window.title = "Swipekey Settings"
+            window.title = "TrackpadMate Settings"
             // The tab header's colour runs up under the title, as in System Settings.
             window.titlebarAppearsTransparent = true
             window.isReleasedWhenClosed = false
@@ -171,7 +171,7 @@ struct GeneralView: View {
                 }
             }
         }
-        .alert("Swipekey", isPresented: SwiftUI.Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+        .alert("TrackpadMate", isPresented: SwiftUI.Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(error ?? "")
