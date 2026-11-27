@@ -11,8 +11,9 @@ public protocol Action {
 public enum ActionSpec: Codable, Equatable, CustomStringConvertible {
     case key(String, modifiers: [String])
     case shell(String)
+    case mouse(MouseButton)
 
-    private enum CodingKeys: String, CodingKey { case type, key, modifiers, command }
+    private enum CodingKeys: String, CodingKey { case type, key, modifiers, command, button }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -25,6 +26,12 @@ public enum ActionSpec: Codable, Equatable, CustomStringConvertible {
             )
         case "shell":
             self = .shell(try c.decode(String.self, forKey: .command))
+        case "mouse":
+            let name = try c.decode(String.self, forKey: .button)
+            guard let button = MouseButton(rawValue: name.lowercased()) else {
+                throw DecodingError.dataCorruptedError(forKey: .button, in: c, debugDescription: "Unknown mouse button \"\(name)\". Use left, middle or right.")
+            }
+            self = .mouse(button)
         default:
             throw DecodingError.dataCorruptedError(forKey: .type, in: c, debugDescription: "Unknown action type \"\(type)\"")
         }
@@ -40,18 +47,22 @@ public enum ActionSpec: Codable, Equatable, CustomStringConvertible {
         case let .shell(command):
             try c.encode("shell", forKey: .type)
             try c.encode(command, forKey: .command)
+        case let .mouse(button):
+            try c.encode("mouse", forKey: .type)
+            try c.encode(button, forKey: .button)
         }
     }
 
-    /// How the menu shows it: "⌘@", "⌃⇧Tab", "Run: open -a Terminal".
+    /// How the menu shows it: "⌘@", "⌃⇧Tab", "Run: open -a Terminal", "Middle click".
     public var description: String {
         switch self {
         case .key: return keyCaps.joined()
         case let .shell(command): return "Run: " + (command.count > 40 ? command.prefix(39) + "…" : command)
+        case let .mouse(button): return button.label
         }
     }
 
-    /// The keys to draw for a key action, modifiers first: ["⌃", "⇧", "Tab"]. Empty for a shell action.
+    /// The keys to draw for a key action, modifiers first: ["⌃", "⇧", "Tab"]. Empty otherwise.
     public var keyCaps: [String] {
         guard case let .key(key, modifiers) = self else { return [] }
         let flags = (try? KeyCodes.flags(for: modifiers)) ?? []
@@ -71,6 +82,8 @@ public enum ActionSpec: Codable, Equatable, CustomStringConvertible {
             return try KeyPressAction(key: key, modifiers: modifiers)
         case let .shell(command):
             return ShellAction(command: command)
+        case let .mouse(button):
+            return MouseClickAction(button: button)
         }
     }
 }

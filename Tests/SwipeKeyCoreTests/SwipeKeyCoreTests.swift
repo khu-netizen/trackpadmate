@@ -693,7 +693,7 @@ final class BindingWorkflowTests: XCTestCase {
     }
 
     func testChangingOnlyTheAction() throws {
-        let list = try edit(2, in: sample) { $0.isShell = false; $0.key = "f5"; $0.modifiers = ["option"] }
+        let list = try edit(2, in: sample) { $0.actionKind = .shortcut; $0.key = "f5"; $0.modifiers = ["option"] }
         XCTAssertEqual(list.count, sample.count)
         XCTAssertEqual(list[2], Binding(gesture: pinchIn2, action: .key("f5", modifiers: ["option"])))
         XCTAssertEqual(Array(list[..<2]), Array(sample[..<2]))
@@ -711,12 +711,12 @@ final class BindingWorkflowTests: XCTestCase {
     func testChangingThingsAndBackLeavesTheListAsItWas() throws {
         let list = try edit(1, in: sample) { draft in
             draft.record(pinchOut5)
-            draft.isShell = true
+            draft.actionKind = .command
             draft.command = "say hi"
             draft.holding = ["control"]
             draft.modifiers = []
             draft.record(down3)
-            draft.isShell = false
+            draft.actionKind = .shortcut
             draft.modifiers = ["cmd"]
             draft.holding = []
         }
@@ -994,7 +994,7 @@ final class BindingDraftTests: XCTestCase {
 
         var draft = BindingDraft()
         draft.record(up3)
-        draft.isShell = true
+        draft.actionKind = .command
         draft.command = "  \n say hi \t\n"
         XCTAssertEqual(draft.action, .shell("say hi"))
         XCTAssertNil(draft.actionError)
@@ -1004,7 +1004,7 @@ final class BindingDraftTests: XCTestCase {
     func testABlankCommandIsIncomplete() {
         var draft = BindingDraft()
         draft.record(up3)
-        draft.isShell = true
+        draft.actionKind = .command
         for command in ["", "   ", "\n\t "] {
             draft.command = command
             XCTAssertNil(draft.action, "\"\(command)\"")
@@ -1092,14 +1092,19 @@ final class BindingDraftTests: XCTestCase {
 
     func testSwitchingActionKindKeepsWhatWasTypedInEach() {
         var draft = BindingDraft(Binding(gesture: up3, action: .key("w", modifiers: ["cmd"])))
-        draft.isShell = true
+        draft.actionKind = .command
         XCTAssertNil(draft.action)
         draft.command = "ls"
         XCTAssertEqual(draft.action, .shell("ls"))
-        draft.isShell = false
+        draft.actionKind = .shortcut
         XCTAssertEqual(draft.action, .key("w", modifiers: ["cmd"]))
-        draft.isShell = true
+        draft.actionKind = .command
         XCTAssertEqual(draft.action, .shell("ls"))
+        draft.actionKind = .click
+        draft.clickButton = .middle
+        XCTAssertEqual(draft.action, .mouse(.middle))
+        draft.actionKind = .shortcut
+        XCTAssertEqual(draft.action, .key("w", modifiers: ["cmd"]))
     }
 
     func testAnOpenedDraftMatchesWhatTheEditorShows() {
@@ -1108,7 +1113,7 @@ final class BindingDraftTests: XCTestCase {
         XCTAssertEqual(draft.fingers, 5)
         XCTAssertEqual(draft.pinch, .out)
         XCTAssertNil(draft.direction)
-        XCTAssertTrue(draft.isShell)
+        XCTAssertEqual(draft.actionKind, .command)
         XCTAssertEqual(draft.command, "ls")
         XCTAssertNil(draft.key)
         XCTAssertEqual(draft.holding, ["cmd"])
@@ -1161,7 +1166,7 @@ final class BindingFileWorkflowTests: XCTestCase {
     """#
 
     override func setUpWithError() throws {
-        url = FileManager.default.temporaryDirectory.appendingPathComponent("swipekey-\(UUID()).json")
+        url = FileManager.default.temporaryDirectory.appendingPathComponent("trackpadmate-\(UUID()).json")
         try Data(original.utf8).write(to: url)
         config = try Config.load(from: url)
         engine = try Engine(config: config)
@@ -1237,7 +1242,7 @@ final class BindingFileWorkflowTests: XCTestCase {
 
         draft = BindingDraft()
         draft.record(left4)
-        draft.isShell = true
+        draft.actionKind = .command
         draft.command = "say replaced"
         list = BindingEdits.save(try XCTUnwrap(draft.binding), editing: nil, in: list)
         try setBindings(list)

@@ -5,12 +5,15 @@ import Foundation
 public struct BindingDraft: Equatable {
     public enum Kind: Hashable { case swipe, pinch, tap }
 
+    public enum ActionKind: Hashable { case shortcut, command, click }
+
     public var kind: Kind = .swipe
     public var fingers = 3
     public var direction: Direction?
     public var pinch: PinchDirection?
     public var pressure: TapPressure?
-    public var isShell = false
+    public var actionKind = ActionKind.shortcut
+    public var clickButton = MouseButton.middle
     public var key: String?
     public var modifiers: Set<String> = []
     public var command = ""
@@ -28,8 +31,11 @@ public struct BindingDraft: Equatable {
             self.key = key
             self.modifiers = Set(modifiers.map(KeyCodes.canonicalModifier))
         case let .shell(command):
-            isShell = true
+            actionKind = .command
             self.command = command
+        case let .mouse(button):
+            actionKind = .click
+            clickButton = button
         }
         holding = Set(binding.holding.map(KeyCodes.canonicalModifier))
         threshold = binding.threshold
@@ -64,11 +70,15 @@ public struct BindingDraft: Equatable {
 
     /// The action, or nil while it's incomplete (no key yet, empty command).
     public var action: ActionSpec? {
-        if isShell {
+        switch actionKind {
+        case .click:
+            return .mouse(clickButton)
+        case .command:
             let trimmed = command.trimmingCharacters(in: .whitespacesAndNewlines)
             return trimmed.isEmpty ? nil : .shell(trimmed)
+        case .shortcut:
+            return key.map { .key($0, modifiers: KeyCodes.orderedModifiers(modifiers)) }
         }
-        return key.map { .key($0, modifiers: KeyCodes.orderedModifiers(modifiers)) }
     }
 
     /// Why the action can't run, e.g. a key name typed by hand that doesn't exist. Nil when fine

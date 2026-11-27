@@ -163,7 +163,7 @@ struct BindingCard: View {
     }
 }
 
-/// A key action drawn as key caps, a shell action as its command.
+/// A key action drawn as key caps, a shell action as its command, a click as its button.
 struct ActionView: View {
     let action: ActionSpec
 
@@ -177,6 +177,11 @@ struct ActionView: View {
             Text(command)
                 .font(.system(.caption, design: .monospaced))
                 .lineLimit(2)
+                .padding(.horizontal, 8).padding(.vertical, 5)
+                .background(Color(nsColor: .quaternaryLabelColor).opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
+        case let .mouse(button):
+            Text(button.label)
+                .font(.callout.weight(.semibold))
                 .padding(.horizontal, 8).padding(.vertical, 5)
                 .background(Color(nsColor: .quaternaryLabelColor).opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
         }

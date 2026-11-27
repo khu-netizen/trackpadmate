@@ -123,6 +123,23 @@ do {
 // Valid but not installed (no Accessibility permission yet): said in the log, the rest runs.
 do { try applyRemaps(config.remaps) } catch { log("\(error)") }
 
+// A bound finger-press replaces the native click it comes with: swallow that click so only
+// the bound action (e.g. middle-click) lands. Nothing bound, excluded, or right-button ever drops.
+if monitorStarted {
+    log("Watching the trackpad button for tap gestures.")
+    clickMonitor.fingers = { engine.activeFingers }
+    clickMonitor.isPressBound = { fingers in
+        let trigger = Trigger(
+            gesture: .tap(fingers: fingers, taps: 1, pressure: .firm),
+            held: CGEventSource.flagsState(.combinedSessionState)
+        )
+        guard !engine.actions(for: trigger).isEmpty else { return false }
+        return engine.isExcluded?(trigger.description) != true
+    }
+    if debug { clickMonitor.onClick = { n, type, dropped in log("click fingers=\(n) type=\(type.rawValue) \(dropped ? "DROPPED" : "passed")") } }
+    log("Swallowing native clicks replaced by a bound press.")
+}
+
 // Keep multi-finger swipes from also scrolling the window under the cursor.
 var scrollBlocker: ScrollBlocker?
 if config.blockScrollWithFingers > 0 {

@@ -208,13 +208,14 @@ struct BindingEditor: View {
 
     private var actionStep: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Picker("Action", selection: $draft.isShell) {
-                Text("Shortcut").tag(false)
-                Text("Command").tag(true)
+            Picker("Action", selection: $draft.actionKind) {
+                Text("Shortcut").tag(BindingDraft.ActionKind.shortcut)
+                Text("Command").tag(BindingDraft.ActionKind.command)
+                Text("Click").tag(BindingDraft.ActionKind.click)
             }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 200)
+            .pickerStyle(.segmented).labelsHidden().frame(width: 300)
 
-            if draft.isShell {
+            if draft.actionKind == .command {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Command to run").font(.headline)
                     TextField("open -a Terminal", text: $draft.command)
@@ -222,6 +223,16 @@ struct BindingEditor: View {
                         .font(.system(.body, design: .monospaced))
                         .textFieldStyle(.roundedBorder)
                     Text("Runs with /bin/sh. Shortcuts work too: shortcuts run \"My Shortcut\".")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            } else if draft.actionKind == .click {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Button to click").font(.headline)
+                    Picker("Button", selection: $draft.clickButton) {
+                        ForEach(MouseButton.allCases, id: \.self) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.segmented).labelsHidden().frame(width: 300)
+                    Text("Clicks where the cursor is. macOS has no middle-click: bind it to a press.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             } else {
