@@ -20,6 +20,9 @@ enum Recorder {
         Step(file: "scroll-2", instruction: "Scroll normally for about a minute: up, down and sideways, in a browser or a long document", expect: nil),
         Step(file: "pinch-2-in", instruction: "10 two-finger pinches in", expect: .pinch(fingers: 2, direction: .in)),
         Step(file: "thumb-3-up", instruction: "10 three-finger swipes up with your thumb resting on the trackpad", expect: .swipe(fingers: 3, direction: .up)),
+        Step(file: "tap-2", instruction: "20 light two-finger taps: touch, don't click", expect: .tap(fingers: 2, taps: 1, pressure: .light)),
+        Step(file: "tap-3", instruction: "15 light three-finger taps: touch, don't click", expect: .tap(fingers: 3, taps: 1, pressure: .light)),
+        Step(file: "press-3", instruction: "Park the cursor on empty desktop, then 10 three-finger presses: click with three fingers down", expect: .tap(fingers: 3, taps: 1, pressure: .firm)),
     ]
 
     static func run(into directory: URL) -> Never {

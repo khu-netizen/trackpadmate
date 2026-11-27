@@ -195,6 +195,33 @@ final class FixtureTests: XCTestCase {
         XCTAssertEqual(rights, 11)
     }
 
+    /// Recorded with `trackpadmate --record`: every session of each tap trace fires its trace's
+    /// expected tap and nothing else. Presses replay with the button down while touching.
+    func testTapFixturesFire() throws {
+        for file in ["tap-2", "tap-3", "press-3"] {
+            guard let url = Bundle.module.url(forResource: file, withExtension: "json", subdirectory: "Fixtures") else {
+                throw XCTSkip("no \(file).json fixture; record one with --record")
+            }
+            let trace = try Trace.load(from: url)
+            let expected = try XCTUnwrap(trace.expect)
+            guard case .tap = expected else { throw XCTSkip("\(file).json expects \(expected)") }
+            let firm: Bool
+            if case .tap(_, _, .firm) = expected { firm = true } else { firm = false }
+            var wrong: [String] = []
+            for session in trace.sessions {
+                var pressed = false
+                let r = TapRecognizer(isBound: { $0 == expected }, isPressed: { pressed })
+                var fired: [Gesture] = []
+                for frame in session {
+                    pressed = firm && frame.touches.contains(where: \.isTouching)
+                    fired += r.process(frame)
+                }
+                if fired != [expected] { wrong.append("\(fired.map(\.description))") }
+            }
+            XCTAssertEqual(wrong, [], file)
+        }
+    }
+
     /// Teach accepts Mathias's real swipes as examples, resting thumb included: it judges them
     /// with the recognizer itself.
     func testTeachAcceptsTheRealSwipes() throws {

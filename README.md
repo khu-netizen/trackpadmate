@@ -27,7 +27,7 @@ trackpad ─frames─▶ recognizers ─gesture─▶ engine ─▶ actions
            (MultitouchSupport)            (your config)
 ```
 
-swipekey reads raw touches from Apple's `MultitouchSupport` framework, the same source the system gestures use. A recognizer turns them into gestures (for now, swipes with any number of fingers), and the engine runs the actions you bound to them: a keystroke with modifiers, or a shell command. It needs Accessibility permission to post keystrokes, and nothing else: no network, no telemetry.
+trackpadmate reads raw touches from Apple's `MultitouchSupport` framework, the same source the system gestures use. A recognizer turns them into gestures (swipes and pinches with any number of fingers, plus light taps and physical presses), and the engine runs the actions you bound to them: a keystroke with modifiers, a mouse click, or a shell command. It needs Accessibility permission to post keystrokes, and nothing else: no network, no telemetry.
 
 Real hands are messy, so recognition allows for how swipes actually happen. The rules were tuned on 169 real swipes, and recognize 168 of them (148 before):
 
@@ -41,30 +41,32 @@ Real hands are messy, so recognition allows for how swipes actually happen. The 
 
 Each finger must also move the swipe's way, so a pinch or a turn isn't read as a swipe. A 3+ finger swipe that came close but didn't fire writes a line to the log, e.g. `near miss: 3-finger swipe up: 0.042 of 0.050 (too short)`.
 
+Taps are judged when the fingers lift: a quick, still touch with the fingers landing together. trackpadmate also watches the trackpad button, so a light touch and a physical press are different gestures: a 3-finger press can middle-click while 2-finger presses still right-click. Taps need *Secondary click* on *Click with two fingers* and *Look up* off the three-finger tap in Trackpad settings.
+
 ## Run it
 
 ```sh
 make install
 ```
 
-Swift 5.9 or later (Xcode or the Command Line Tools) on macOS 13 or later. This builds `~/Applications/Swipekey.app`, writes a default config and registers a LaunchAgent, so swipekey **starts by itself every time you log in** and restarts if it crashes.
+Swift 5.9 or later (Xcode or the Command Line Tools) on macOS 13 or later. This builds `~/Applications/TrackpadMate.app`, writes a default config and registers a LaunchAgent, so trackpadmate **starts by itself every time you log in** and restarts if it crashes.
 
 Then, once:
 
 1. **Free the gesture.** System Settings → Trackpad → More Gestures: move *Mission Control* (or any gesture on the same fingers and direction) to four fingers, or turn it off.
-2. **Allow it.** `make permissions` opens System Settings → Privacy & Security → Accessibility and shows the app in Finder: drag `Swipekey.app` into the list.
+2. **Allow it.** `make permissions` opens System Settings → Privacy & Security → Accessibility and shows the app in Finder: drag `TrackpadMate.app` into the list.
 3. `make restart`, and swipe.
 
-Swipekey puts a small trackpad icon in the menu bar. From it you can pause and resume the gestures, see the last gesture it recognized and your bindings, open the [settings window](#settings-window) (⌘,), edit and reload the config, open the log, and quit. The icon dims while paused and turns into a warning sign if swipekey can't send keystrokes. Quit stops it until your next login; after a crash it restarts by itself.
+TrackpadMate puts a small trackpad icon in the menu bar. From it you can pause and resume the gestures, see the last gesture it recognized and your bindings, open the [settings window](#settings-window) (⌘,), edit and reload the config, open the log, and quit. The icon dims while paused and turns into a warning sign if trackpadmate can't send keystrokes. Quit stops it until your next login; after a crash it restarts by itself.
 
 | Command | What it does |
 |---|---|
 | `make restart` | Reload after editing the config or granting permission |
-| `make logs` | Follow the log (`~/Library/Logs/swipekey.log`) |
+| `make logs` | Follow the log (`~/Library/Logs/trackpadmate.log`) |
 | `make test` | Unit tests, no trackpad needed |
 | `make uninstall` | Remove the app and the LaunchAgent, keep the config |
 
-`swipekey --debug` prints every gesture that fires. `swipekey --record <dir>` guides you through a few gestures and saves their raw touches as traces for the tests (pause swipekey first).
+`trackpadmate --debug` prints every gesture that fires. `trackpadmate --record <dir>` guides you through a few gestures and saves their raw touches as traces for the tests (pause trackpadmate first).
 
 ## Settings window
 
@@ -174,6 +176,26 @@ Pinch two fingers toward the centre to press `⌘@`. `@` follows your layout, li
 ```
 
 macOS still zooms on a two-finger pinch in apps that support it: turn off *Zoom in or out* in System Settings → Trackpad → Scroll & Zoom if that gets in the way.
+
+### Copy and paste with trackpad taps
+
+A light two-finger tap copies, a light three-finger tap pastes. Keep *Secondary click* on *Click with two fingers* and *Look up* off the three-finger tap, or the system answers those taps itself.
+
+```json
+{ "gesture": { "type": "tap", "fingers": 2, "taps": 1, "pressure": "light" },
+  "action":  { "type": "key", "key": "c", "modifiers": ["cmd"] } },
+{ "gesture": { "type": "tap", "fingers": 3, "taps": 1, "pressure": "light" },
+  "action":  { "type": "key", "key": "v", "modifiers": ["cmd"] } }
+```
+
+### Middle-click with a three-finger press
+
+macOS has no trackpad middle-click: open links in new tabs and close tabs with a physical press. A two-finger press still right-clicks; only the bound press is replaced.
+
+```json
+{ "gesture": { "type": "tap", "fingers": 3, "taps": 1, "pressure": "firm" },
+  "action":  { "type": "mouse", "button": "middle" } }
+```
 
 ### Close a tab or window with a gesture
 
@@ -292,7 +314,7 @@ These recipes can also be made in Settings → *Keys*. `remaps` sits next to `bi
 ## Extend it
 
 - **A new action** (open a URL, run a Shortcut): a case in `ActionSpec` and a type that conforms to `Action`, in [`Actions.swift`](Sources/SwipeKeyCore/Actions.swift).
-- **A new gesture** (taps, pinches): a case in [`Gesture`](Sources/SwipeKeyCore/Gesture.swift), a `GestureRecognizer` in [`Recognizers.swift`](Sources/SwipeKeyCore/Recognizers.swift), and one line in `Engine.init`. Recognizers are plain classes fed with touch frames, so they are tested without a trackpad.
+- **A new gesture** (multi-tap sequences, drawn shapes): a case in [`Gesture`](Sources/SwipeKeyCore/Gesture.swift), a `GestureRecognizer` in [`Recognizers.swift`](Sources/SwipeKeyCore/Recognizers.swift), and one line in `Engine.init`. Recognizers are plain classes fed with touch frames, so they are tested without a trackpad.
 
 ## Repository
 
@@ -308,6 +330,7 @@ These recipes can also be made in Settings → *Keys*. `remaps` sits next to `bi
 - `make install` signs the app with your Apple Development or Developer ID certificate when your keychain has one, and macOS then keeps the Accessibility grant across updates. Without a certificate the app is signed ad hoc, and macOS ties the grant to that exact build: after each update, turn Swipekey off and on in the Accessibility list, then `make restart`. Either way, `make install` only replaces the app when the code changed.
 - macOS still sees the gesture. If a system gesture uses the same fingers and direction, both fire. With those gestures off, macOS treats a three-finger swipe as plain scrolling: swipekey swallows that scrolling (see `blockScrollWithFingers`).
 - An excluded gesture runs nothing, but multi-finger scrolling is still swallowed there (see `blockScrollWithFingers`).
+- A bound press swallows the native click it replaces, so click-drag with that many fingers down stops working. Only bound, non-excluded presses drop; 1- and 2-finger clicks always pass through.
 
 ## License
 
