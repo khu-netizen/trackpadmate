@@ -260,6 +260,15 @@ struct MiniTrackpad: View {
                 let y: Double = cy + sin(angle) * radius
                 return (x: x, y: y, alpha: alpha)
             }
+        case let .tap(fingers, _, pressure):
+            // Dots in a row; a press dips down with the animation.
+            let spacing: Double = min(15, 44 / Double(max(fingers - 1, 1)))
+            let middle = Double(fingers - 1) / 2
+            let dip: Double = pressure == .firm ? 4 * travel : 0
+            return (0..<fingers).map { i in
+                let offset: Double = (Double(i) - middle) * spacing
+                return (x: cx + offset, y: cy + dip, alpha: alpha)
+            }
         }
     }
 }

@@ -115,6 +115,7 @@ struct TeachView: View {
         switch gesture {
         case let .swipe(fingers, direction): how = "Swipe \(direction.rawValue) with \(fingers) fingers"
         case let .pinch(fingers, direction): how = "Pinch \(direction == .in ? "in" : "out") with \(fingers) fingers"
+        case let .tap(fingers, _, pressure): how = "\(pressure == .firm ? "Press" : "Tap") with \(fingers) fingers"
         }
         return session.examples.isEmpty ? "\(how), the way you usually do." : "Again: \(left) more to go."
     }

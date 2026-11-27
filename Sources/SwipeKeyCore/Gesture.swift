@@ -49,22 +49,35 @@ public enum PinchDirection: String, Codable, CaseIterable {
     case out
 }
 
-/// Every gesture swipekey can recognize. To add one: add a case here, teach `Codable` its
+/// Whether a tap touches lightly or presses the button down. The touch frames alone can't
+/// tell: the click monitor reports the button, and the tap recognizer fuses the two.
+public enum TapPressure: String, Codable, CaseIterable {
+    /// A light touch, without clicking.
+    case light
+    /// A physical press, with the button down.
+    case firm
+}
+
+/// Every gesture trackpadmate can recognize. To add one: add a case here, teach `Codable` its
 /// `type` name below, and write a `GestureRecognizer` that emits it.
 public enum Gesture: Hashable, CustomStringConvertible {
     case swipe(fingers: Int, direction: Direction)
     case pinch(fingers: Int, direction: PinchDirection)
+    case tap(fingers: Int, taps: Int, pressure: TapPressure)
 
     public var description: String {
         switch self {
         case let .swipe(fingers, direction): return "\(fingers)-finger swipe \(direction.rawValue)"
         case let .pinch(fingers, direction): return "\(fingers)-finger pinch \(direction.rawValue)"
+        case let .tap(fingers, taps, pressure):
+            let press = pressure == .firm ? "press" : "tap"
+            return taps > 1 ? "\(fingers)-finger \(press) ×\(taps)" : "\(fingers)-finger \(press)"
         }
     }
 }
 
 extension Gesture: Codable {
-    private enum CodingKeys: String, CodingKey { case type, fingers, direction }
+    private enum CodingKeys: String, CodingKey { case type, fingers, direction, taps, pressure }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -79,6 +92,12 @@ extension Gesture: Codable {
             self = .pinch(
                 fingers: try c.decode(Int.self, forKey: .fingers),
                 direction: try c.decode(PinchDirection.self, forKey: .direction)
+            )
+        case "tap":
+            self = .tap(
+                fingers: try c.decode(Int.self, forKey: .fingers),
+                taps: try c.decodeIfPresent(Int.self, forKey: .taps) ?? 1,
+                pressure: try c.decodeIfPresent(TapPressure.self, forKey: .pressure) ?? .light
             )
         default:
             throw DecodingError.dataCorruptedError(forKey: .type, in: c, debugDescription: "Unknown gesture type \"\(type)\"")
@@ -96,6 +115,11 @@ extension Gesture: Codable {
             try c.encode("pinch", forKey: .type)
             try c.encode(fingers, forKey: .fingers)
             try c.encode(direction, forKey: .direction)
+        case let .tap(fingers, taps, pressure):
+            try c.encode("tap", forKey: .type)
+            try c.encode(fingers, forKey: .fingers)
+            try c.encode(taps, forKey: .taps)
+            try c.encode(pressure, forKey: .pressure)
         }
     }
 }
@@ -103,7 +127,7 @@ extension Gesture: Codable {
 extension Gesture {
     public var fingers: Int {
         switch self {
-        case let .swipe(fingers, _), let .pinch(fingers, _): return fingers
+        case let .swipe(fingers, _), let .pinch(fingers, _), let .tap(fingers, _, _): return fingers
         }
     }
 }

@@ -64,15 +64,29 @@ if FileManager.default.fileExists(atPath: configURL.path) {
 let canPostEvents = CGPreflightPostEventAccess() || CGRequestPostEventAccess()
 log("Permissions: post key events \(canPostEvents ? "yes" : "no"), accessibility trusted \(AXIsProcessTrusted() ? "yes" : "no").")
 if !canPostEvents {
-    log("Swipekey can't send keystrokes: allow it in System Settings → Privacy & Security → Accessibility, then restart it.")
+    log("TrackpadMate can't send keystrokes: allow it in System Settings → Privacy & Security → Accessibility, then restart it.")
 }
 
 let foreground: Foreground
 do { foreground = Foreground(try ExclusionList(config.exclusions)) } catch { fail("invalid exclusion: \(error)") }
 foreground.onLog = log
 
+/// One tap watches the button and swallows clicks replaced by a bound press. Started
+/// before the engine; the filter closures are wired up once the engine exists.
+let clickMonitor = ClickMonitor()
+let monitorStarted = clickMonitor.start()
+if !monitorStarted {
+    log("Could not install the click monitor (Accessibility permission?): tap gestures are off.")
+}
+
 let engine: Engine
-do { engine = try Engine(config: config) } catch { fail("\(error)") }
+do {
+    engine = try Engine(
+        config: config,
+        // Nil without the monitor leaves tap gestures out: presses must never read as light taps.
+        buttonPressed: monitorStarted ? { clickMonitor.pressed } : nil
+    )
+} catch { fail("\(error)") }
 engine.isExcluded = foreground.isExcluded
 engine.onActionError = { gesture, error in log("action for \(gesture) failed: \(error)") }
 engine.onNearMiss = { miss in log("near miss: \(miss)") }

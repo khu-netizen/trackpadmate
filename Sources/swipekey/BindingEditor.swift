@@ -142,8 +142,9 @@ struct BindingEditor: View {
                 Picker("Gesture", selection: $draft.kind) {
                     Text("Swipe").tag(BindingDraft.Kind.swipe)
                     Text("Pinch").tag(BindingDraft.Kind.pinch)
+                    Text("Tap").tag(BindingDraft.Kind.tap)
                 }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 160)
+                .pickerStyle(.segmented).labelsHidden().frame(width: 240)
                 Spacer()
                 Picker("Fingers", selection: $draft.fingers) {
                     ForEach(2...5, id: \.self) { Text("\($0) fingers").tag($0) }
@@ -154,10 +155,15 @@ struct BindingEditor: View {
                 HStack(spacing: 6) {
                     ForEach([Direction.left, .up, .down, .right], id: \.self) { arrow($0) }
                 }
-            } else {
+            } else if draft.kind == .pinch {
                 HStack(spacing: 8) {
                     pinchButton(.in, "Pinch in", "fingers toward the centre")
                     pinchButton(.out, "Pinch out", "fingers apart")
+                }
+            } else {
+                HStack(spacing: 8) {
+                    tapButton(.light, "Tap", "touch without clicking")
+                    tapButton(.firm, "Press", "click with the fingers down")
                 }
             }
         }
@@ -184,6 +190,18 @@ struct BindingEditor: View {
         }
         .buttonStyle(ChoiceStyle(selected: draft.pinch == direction))
         .accessibilityAddTraits(draft.pinch == direction ? .isSelected : [])
+    }
+
+    private func tapButton(_ pressure: TapPressure, _ title: String, _ detail: String) -> some View {
+        Button { draft.pressure = pressure } label: {
+            VStack(spacing: 2) {
+                Text(title).font(.headline)
+                Text(detail).font(.caption).opacity(0.8)
+            }
+            .frame(width: 190, height: 48)
+        }
+        .buttonStyle(ChoiceStyle(selected: draft.pressure == pressure))
+        .accessibilityAddTraits(draft.pressure == pressure ? .isSelected : [])
     }
 
     // MARK: Step 2, action
@@ -283,18 +301,24 @@ struct BindingEditor: View {
     private func sensitivity(for binding: KeyBinding) -> some View {
         let global: Double
         if case .pinch = binding.gesture { global = store.config.pinchThreshold } else { global = store.config.swipeThreshold }
+        let isTap: Bool
+        if case .tap = binding.gesture { isTap = true } else { isTap = false }
         return HStack(spacing: 10) {
             Image(systemName: "hand.point.up.left").foregroundStyle(Theme.accent)
-            if let taught = binding.threshold {
+            if isTap {
+                Text("Taps fire on a quick, still touch. Timing can't be taught yet.")
+            } else if let taught = binding.threshold {
                 Text("Taught: fires after \(TeachView.percent(Teach.effective(taught, for: binding.gesture, global: global))) of the trackpad")
             } else {
                 Text("Fires after \(TeachView.percent(global)) of the trackpad (default)")
             }
             Spacer()
-            if binding.threshold != nil {
-                Button("Reset") { draft.teach(nil) }
+            if !isTap {
+                if binding.threshold != nil {
+                    Button("Reset") { draft.teach(nil) }
+                }
+                Button(binding.threshold == nil ? "Teach…" : "Teach again…") { teaching = true }
             }
-            Button(binding.threshold == nil ? "Teach…" : "Teach again…") { teaching = true }
         }
         .font(.callout)
         .padding(10)
@@ -319,6 +343,12 @@ struct BindingEditor: View {
             notes.append(("Note", "Apps that zoom (Safari, Preview) will zoom too. You can turn off \"Zoom in or out\" in Trackpad settings.", .blue))
         case .swipe(2, _):
             notes.append(("Note", "Two-finger swipes also scroll the window under the cursor.", .blue))
+        case .tap(2, _, .light):
+            notes.append(("Note", "Keep Secondary click on Click (not Tap) with two fingers, or taps right-click too.", .blue))
+        case .tap(3, _, .light):
+            notes.append(("macOS", "Turn off the three-finger tap for Look up in Trackpad settings first.", .red))
+        case .tap(2, _, .firm):
+            notes.append(("macOS", "A two-finger press is the system right-click and can't be rebound. Leave it unbound.", .red))
         default:
             break
         }
@@ -578,7 +608,7 @@ final class RecorderView: NSView {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return Unmanaged.passUnretained(event)
         }
-        // Keystrokes swipekey posts itself go through untouched.
+        // Keystrokes trackpadmate posts itself go through untouched.
         if event.getIntegerValueField(.eventSourceUserData) == Keystroke.marker { return Unmanaged.passUnretained(event) }
         if type == .keyDown, let nsEvent = NSEvent(cgEvent: event) { record(nsEvent) }
         return nil
@@ -597,7 +627,7 @@ final class RecorderView: NSView {
 /// Turns macOS's own shortcuts (⌘Space, ⌘Tab, ⌃Space...) off while a shortcut is being recorded,
 /// as shortcut recorders do. Private CoreGraphics calls, looked up at run time: if they're gone,
 /// recording still works for every other shortcut. The setting belongs to this process, so macOS
-/// restores the shortcuts by itself if swipekey quits or crashes.
+/// restores the shortcuts by itself if trackpadmate quits or crashes.
 enum SystemHotKeys {
     private typealias MainConnection = @convention(c) () -> Int32
     private typealias SetMode = @convention(c) (Int32, Int32) -> Int32

@@ -28,6 +28,9 @@ public final class Engine {
     private var actions: [Trigger: [Action]]
     private var makeRecognizers: () -> [GestureRecognizer]
     private let heldModifiers: () -> CGEventFlags
+    /// Reports the physical button right now, or nil when the click monitor couldn't start:
+    /// without it no tap recognizer runs, so presses are never misread as light taps.
+    public let buttonPressed: (() -> Bool)?
     private var recognizersByDevice: [UInt: [GestureRecognizer]] = [:]
     private var fingersByDevice: [UInt: Int] = [:]
     private var enabled = true
@@ -73,18 +76,21 @@ public final class Engine {
     public var onNearMiss: ((NearMiss) -> Void)?
 
     /// `heldModifiers` reads the keyboard modifiers held right now; tests replace it.
+    /// `buttonPressed` reports the physical button; nil leaves tap gestures out.
     public init(
         config: Config,
-        heldModifiers: @escaping () -> CGEventFlags = { CGEventSource.flagsState(.combinedSessionState) }
+        heldModifiers: @escaping () -> CGEventFlags = { CGEventSource.flagsState(.combinedSessionState) },
+        buttonPressed: (() -> Bool)? = nil
     ) throws {
-        (actions, makeRecognizers) = try Self.build(config, heldModifiers: heldModifiers)
+        (actions, makeRecognizers) = try Self.build(config, heldModifiers: heldModifiers, buttonPressed: buttonPressed)
         self.heldModifiers = heldModifiers
+        self.buttonPressed = buttonPressed
     }
 
     /// Applies new bindings and thresholds right away, without restarting (thread-safe).
     /// Throws, and keeps the current ones, when the config is invalid.
     public func reload(_ config: Config) throws {
-        let (actions, makeRecognizers) = try Self.build(config, heldModifiers: heldModifiers)
+        let (actions, makeRecognizers) = try Self.build(config, heldModifiers: heldModifiers, buttonPressed: buttonPressed)
         lock.lock(); defer { lock.unlock() }
         self.actions = actions
         self.makeRecognizers = makeRecognizers
@@ -92,7 +98,7 @@ public final class Engine {
     }
 
     private static func build(
-        _ config: Config, heldModifiers: @escaping () -> CGEventFlags
+        _ config: Config, heldModifiers: @escaping () -> CGEventFlags, buttonPressed: (() -> Bool)?
     ) throws -> ([Trigger: [Action]], () -> [GestureRecognizer]) {
         var actions: [Trigger: [Action]] = [:]
         for binding in config.bindings {
@@ -127,7 +133,11 @@ public final class Engine {
             let pinch = PinchRecognizer(threshold: pinchThreshold, isBound: isBound)
             swipe.taught = taught
             pinch.taught = taught
-            return [swipe, pinch]
+            var recognizers: [GestureRecognizer] = [swipe, pinch]
+            if let buttonPressed {
+                recognizers.append(TapRecognizer(isBound: isBound, isPressed: buttonPressed))
+            }
+            return recognizers
         })
     }
 

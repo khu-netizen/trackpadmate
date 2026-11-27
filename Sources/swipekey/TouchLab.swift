@@ -35,10 +35,14 @@ final class TouchLab: ObservableObject {
     private var users = 0
     private var swipe = SwipeRecognizer()
     private var pinch = PinchRecognizer()
+    private var tap: TapRecognizer
     private var fired = false
     private var longestSwipe = 0.0
 
-    init(engine: Engine) { self.engine = engine }
+    init(engine: Engine) {
+        self.engine = engine
+        tap = TapRecognizer(isPressed: engine.buttonPressed ?? { false })
+    }
 
     var swipeThreshold: Double { swipe.threshold }
     var pinchThreshold: Double { pinch.threshold }
@@ -47,6 +51,7 @@ final class TouchLab: ObservableObject {
     func setThresholds(swipe: Double, pinch: Double) {
         self.swipe = SwipeRecognizer(threshold: swipe)
         self.pinch = PinchRecognizer(threshold: pinch)
+        self.tap = TapRecognizer(isPressed: engine.buttonPressed ?? { false })
     }
 
     /// Starts capturing for one more view; the engine goes back to normal when the last one stops.
@@ -77,7 +82,7 @@ final class TouchLab: ObservableObject {
     private func process(_ frame: TouchFrame) {
         guard users > 0 else { return }
         onFrame?(frame)
-        let gestures = swipe.process(frame) + pinch.process(frame)
+        let gestures = swipe.process(frame) + pinch.process(frame) + tap.process(frame)
         let active = frame.touches.filter(\.isTouching)
         fingers = active.map { Finger(id: $0.identifier, x: $0.x, y: 1 - $0.y) }
 

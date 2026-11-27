@@ -354,3 +354,84 @@ public final class PinchRecognizer: GestureRecognizer {
         unboundAt = nil
     }
 }
+
+/// Emits `.tap` when fingers touch briefly, stay nearly still and land together, judged when
+/// they lift. Light (no button) or firm (button down during the touch) comes from `isPressed`,
+/// asked on every frame: a press releases after the fingers leave, so the lift frame counts too.
+/// Single taps only: a bound multi-tap never fires until tap assembly exists.
+public final class TapRecognizer: GestureRecognizer {
+    /// A tap lasts this long at most, from first touch to lift, in seconds.
+    public var maxDuration: Double
+    /// No finger may move further than this from where it landed, in normalized units.
+    public var maxMove: Double
+    /// Every finger must land within this window, in seconds, so a finger joining a long
+    /// touch isn't read as a tap together.
+    public var landingSpread: Double
+
+    private let isBound: IsBound
+    private let isPressed: () -> Bool
+    private var active = false
+    private var startTime = 0.0
+    private var maxFingers = 0
+    private var starts: [Int: (x: Double, y: Double)] = [:]
+    private var landedAt: [Int: Double] = [:]
+    private var maxMoveSeen = 0.0
+    private var sawButton = false
+
+    /// `isPressed` reports the physical button right now; without it (nil at the engine)
+    /// this recognizer is left out, so presses are never misread as light taps.
+    public init(
+        maxDuration: Double = 0.3, maxMove: Double = 0.02, landingSpread: Double = 0.15,
+        isBound: @escaping IsBound = { _ in true }, isPressed: @escaping () -> Bool
+    ) {
+        self.maxDuration = maxDuration
+        self.maxMove = maxMove
+        self.landingSpread = landingSpread
+        self.isBound = isBound
+        self.isPressed = isPressed
+    }
+
+    public func process(_ frame: TouchFrame) -> [Gesture] {
+        let touching = frame.touches.filter(\.isTouching)
+        let pressed = isPressed()
+        guard !touching.isEmpty else { return finish(pressedAtLift: pressed, at: frame.timestamp) }
+        if !active {
+            active = true
+            startTime = frame.timestamp
+        }
+        if pressed { sawButton = true }
+        maxFingers = max(maxFingers, touching.count)
+        for touch in touching {
+            if starts[touch.identifier] == nil {
+                starts[touch.identifier] = (touch.x, touch.y)
+                landedAt[touch.identifier] = frame.timestamp
+            }
+            let start = starts[touch.identifier]!
+            maxMoveSeen = max(maxMoveSeen, hypot(touch.x - start.x, touch.y - start.y))
+        }
+        return []
+    }
+
+    private func finish(pressedAtLift: Bool, at time: Double) -> [Gesture] {
+        defer { reset() }
+        guard active else { return [] }
+        let landings = landedAt.values
+        let spread = (landings.max() ?? time) - (landings.min() ?? time)
+        guard maxFingers >= 1,
+              time - startTime <= maxDuration,
+              maxMoveSeen <= maxMove,
+              spread <= landingSpread
+        else { return [] }
+        let gesture = Gesture.tap(fingers: maxFingers, taps: 1, pressure: (sawButton || pressedAtLift) ? .firm : .light)
+        return isBound(gesture) ? [gesture] : []
+    }
+
+    private func reset() {
+        active = false
+        maxFingers = 0
+        starts = [:]
+        landedAt = [:]
+        maxMoveSeen = 0
+        sawButton = false
+    }
+}

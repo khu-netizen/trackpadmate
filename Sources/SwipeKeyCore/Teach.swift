@@ -27,6 +27,8 @@ public enum Teach {
         switch gesture {
         case .swipe: (floor, ceiling) = (0.04, 0.25)
         case .pinch: (floor, ceiling) = (0.02, 0.15)
+        // Taps aren't teachable yet; a hand-written threshold still clamps to a sane range.
+        case .tap: (floor, ceiling) = (0.005, 0.05)
         }
         if gesture.fingers >= 3 { return max(min(taught, global), min(floor, global)) }
         return max(min(taught, max(ceiling, global)), global)
@@ -86,6 +88,11 @@ public struct TeachSession {
             minimum = 0.01
             swipe = nil
             pinch = PinchRecognizer(threshold: minimum, isBound: only)
+        case .tap:
+            // Taps aren't teachable yet; the editor hides Teach for them.
+            minimum = 0.02
+            swipe = nil
+            pinch = nil
         }
     }
 
@@ -106,6 +113,7 @@ public struct TeachSession {
         switch gesture {
         case .swipe: measureSwipe(active, aspect: frame.aspect)
         case .pinch: measurePinch(active)
+        case .tap: break
         }
         return nil
     }
@@ -124,6 +132,8 @@ public struct TeachSession {
         case let .pinch(_, direction):
             let change = pinch?.spreadChange ?? 0
             return direction == .in ? -change : change
+        case .tap:
+            return 0
         }
     }
 

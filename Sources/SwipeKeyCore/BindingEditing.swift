@@ -3,12 +3,13 @@ import Foundation
 /// A binding being built in the settings window, before it's valid. Pure, so every editing
 /// workflow can be tested without the interface.
 public struct BindingDraft: Equatable {
-    public enum Kind: Hashable { case swipe, pinch }
+    public enum Kind: Hashable { case swipe, pinch, tap }
 
     public var kind: Kind = .swipe
     public var fingers = 3
     public var direction: Direction?
     public var pinch: PinchDirection?
+    public var pressure: TapPressure?
     public var isShell = false
     public var key: String?
     public var modifiers: Set<String> = []
@@ -49,6 +50,7 @@ public struct BindingDraft: Equatable {
         switch gesture {
         case let .swipe(fingers, direction): (kind, self.fingers, self.direction) = (.swipe, fingers, direction)
         case let .pinch(fingers, direction): (kind, self.fingers, pinch) = (.pinch, fingers, direction)
+        case let .tap(fingers, _, pressure): (kind, self.fingers, self.pressure) = (.tap, fingers, pressure)
         }
     }
 
@@ -56,6 +58,7 @@ public struct BindingDraft: Equatable {
         switch kind {
         case .swipe: return direction.map { .swipe(fingers: fingers, direction: $0) }
         case .pinch: return pinch.map { .pinch(fingers: fingers, direction: $0) }
+        case .tap: return pressure.map { .tap(fingers: fingers, taps: 1, pressure: $0) }
         }
     }
 
