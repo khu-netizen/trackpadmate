@@ -138,19 +138,12 @@ struct BindingEditor: View {
 
     private var manualGesture: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Picker("Gesture", selection: $draft.kind) {
-                    Text("Swipe").tag(BindingDraft.Kind.swipe)
-                    Text("Pinch").tag(BindingDraft.Kind.pinch)
-                    Text("Tap").tag(BindingDraft.Kind.tap)
-                }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 240)
-                Spacer()
-                Picker("Fingers", selection: $draft.fingers) {
-                    ForEach(2...5, id: \.self) { Text("\($0) fingers").tag($0) }
-                }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 300)
+            Picker("Gesture", selection: $draft.kind) {
+                Text("Swipe").tag(BindingDraft.Kind.swipe)
+                Text("Pinch").tag(BindingDraft.Kind.pinch)
+                Text("Tap").tag(BindingDraft.Kind.tap)
             }
+            .pickerStyle(.segmented).labelsHidden()
             if draft.kind == .swipe {
                 HStack(spacing: 6) {
                     ForEach([Direction.left, .up, .down, .right], id: \.self) { arrow($0) }
@@ -166,6 +159,17 @@ struct BindingEditor: View {
                     tapButton(.firm, "Press", "click with the fingers down")
                 }
             }
+            Picker("Fingers", selection: $draft.fingers) {
+                ForEach(draft.kind == .tap ? 1...5 : 2...5, id: \.self) {
+                    Text($0 == 1 ? "1 finger" : "\($0) fingers").tag($0)
+                }
+            }
+            .pickerStyle(.segmented).labelsHidden()
+        }
+        .onChange(of: draft.kind) { _ in
+            // The picker offers 1 finger for taps only: leaving tap with 1 picked
+            // would strand the selection and build a swipe that fires on every move.
+            if draft.kind != .tap, draft.fingers < 2 { draft.fingers = 2 }
         }
     }
 
