@@ -188,6 +188,11 @@ struct ActionView: View {
                 .font(.callout.weight(.semibold))
                 .padding(.horizontal, 8).padding(.vertical, 5)
                 .background(Color(nsColor: .quaternaryLabelColor).opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
+        case let .media(key):
+            Text(key.label)
+                .font(.callout.weight(.semibold))
+                .padding(.horizontal, 8).padding(.vertical, 5)
+                .background(Color(nsColor: .quaternaryLabelColor).opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
         }
     }
 }

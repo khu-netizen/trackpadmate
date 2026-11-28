@@ -5,7 +5,7 @@ import Foundation
 public struct BindingDraft: Equatable {
     public enum Kind: Hashable { case swipe, pinch, tap }
 
-    public enum ActionKind: Hashable { case shortcut, command, click }
+    public enum ActionKind: Hashable { case shortcut, command, click, media }
 
     public var kind: Kind = .swipe
     public var fingers = 3
@@ -16,6 +16,7 @@ public struct BindingDraft: Equatable {
     public var zone: TrackpadZone?
     public var actionKind = ActionKind.shortcut
     public var clickButton = MouseButton.middle
+    public var mediaKey = MediaKey.volumeUp
     public var key: String?
     public var modifiers: Set<String> = []
     public var command = ""
@@ -39,6 +40,9 @@ public struct BindingDraft: Equatable {
         case let .mouse(button):
             actionKind = .click
             clickButton = button
+        case let .media(key):
+            actionKind = .media
+            mediaKey = key
         }
         holding = Set(binding.holding.map(KeyCodes.canonicalModifier))
         threshold = binding.threshold
@@ -79,6 +83,8 @@ public struct BindingDraft: Equatable {
         switch actionKind {
         case .click:
             return .mouse(clickButton)
+        case .media:
+            return .media(mediaKey)
         case .command:
             let trimmed = command.trimmingCharacters(in: .whitespacesAndNewlines)
             return trimmed.isEmpty ? nil : .shell(trimmed)

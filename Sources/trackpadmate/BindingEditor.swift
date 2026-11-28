@@ -221,6 +221,7 @@ struct BindingEditor: View {
                 Text("Shortcut").tag(BindingDraft.ActionKind.shortcut)
                 Text("Command").tag(BindingDraft.ActionKind.command)
                 Text("Click").tag(BindingDraft.ActionKind.click)
+                Text("Media").tag(BindingDraft.ActionKind.media)
             }
             .pickerStyle(.segmented).labelsHidden().frame(width: 300)
 
@@ -244,8 +245,21 @@ struct BindingEditor: View {
                     Text("Clicks where the cursor is. macOS has no middle-click: bind it to a press.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
+            } else if draft.actionKind == .media {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Media key").font(.headline)
+                    Picker("Media key", selection: $draft.mediaKey) {
+                        ForEach(MediaKey.allCases, id: \.self) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.segmented).labelsHidden().frame(width: 300)
+                    Text("Posts a real media keypress: volume keys show the system display.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             } else {
-                ShortcutField(key: $draft.key, modifiers: $draft.modifiers, valid: draft.actionError == nil)
+                ShortcutField(key: $draft.key, modifiers: $draft.modifiers, valid: draft.actionError == nil) {
+                    draft.actionKind = .media
+                    draft.mediaKey = $0
+                }
                 HStack(spacing: 8) {
                     Text("Or build it:").foregroundStyle(.secondary)
                     modifierChips($draft.modifiers, withFn: true)
@@ -436,6 +450,7 @@ struct ShortcutField: View {
     @SwiftUI.Binding var modifiers: Set<String>
     /// False while the key typed by hand isn't a real key: no key cap for it.
     var valid = true
+    var onMediaKey: ((MediaKey) -> Void)? = nil
     @State private var recording = false
     @State private var held: Set<String> = []
 
@@ -448,7 +463,8 @@ struct ShortcutField: View {
                     held = []
                 },
                 onModifiers: { held = $0 },
-                onFocus: { recording = $0; if !$0 { held = [] } }
+                onFocus: { recording = $0; if !$0 { held = [] } },
+                onMediaKey: onMediaKey
             )
             HStack(spacing: 8) {
                 let caps = shownCaps
@@ -486,6 +502,7 @@ private struct RecorderRepresentable: NSViewRepresentable {
     let onKey: (String, Set<String>) -> Void
     let onModifiers: (Set<String>) -> Void
     let onFocus: (Bool) -> Void
+    let onMediaKey: ((MediaKey) -> Void)?
 
     func makeNSView(context: Context) -> RecorderView {
         let view = RecorderView()
@@ -499,6 +516,7 @@ private struct RecorderRepresentable: NSViewRepresentable {
         view.onKey = onKey
         view.onModifiers = onModifiers
         view.onFocus = onFocus
+        view.onMediaKey = onMediaKey
     }
 }
 
@@ -509,7 +527,9 @@ final class RecorderView: NSView {
     var onKey: ((String, Set<String>) -> Void)?
     var onModifiers: ((Set<String>) -> Void)?
     var onFocus: ((Bool) -> Void)?
+    var onMediaKey: ((MediaKey) -> Void)?
     private var tap: CFMachPort?
+    private var mediaMonitor: Any?
     private var tapSource: CFRunLoopSource?
     private var watchdog: Timer?
     private var windowObservers: [NSObjectProtocol] = []
@@ -588,6 +608,7 @@ final class RecorderView: NSView {
     }
 
     private func startTap() {
+        startMediaMonitor()
         guard tap == nil, shouldCapture else { return }
         let mask = CGEventMask((1 << CGEventType.keyDown.rawValue) | (1 << CGEventType.keyUp.rawValue))
         guard let tap = CGEvent.tapCreate(
@@ -611,6 +632,8 @@ final class RecorderView: NSView {
     }
 
     private func stopTap() {
+        if let mediaMonitor { NSEvent.removeMonitor(mediaMonitor) }
+        mediaMonitor = nil
         watchdog?.invalidate()
         watchdog = nil
         guard let tap else { return }
@@ -620,6 +643,21 @@ final class RecorderView: NSView {
         self.tap = nil
         tapSource = nil
         SystemHotKeys.setEnabled(true)
+    }
+
+    /// Media keys arrive as system-defined events, never key presses: watch for ours while
+    /// recording and swallow them, like the tap swallows keys. Needs no permission, so it
+    /// also runs on the fallback path without the tap.
+    private func startMediaMonitor() {
+        guard mediaMonitor == nil, shouldCapture else { return }
+        mediaMonitor = NSEvent.addLocalMonitorForEvents(matching: .systemDefined) { [weak self] event in
+            guard let self, shouldCapture,
+                  let (key, down) = MediaKey.press(subtype: Int(event.subtype.rawValue), data1: event.data1),
+                  down
+            else { return event }
+            onMediaKey?(key)
+            return nil
+        }
     }
 
     /// Swallows every key press while recording (the shortcut is being recorded, not used).

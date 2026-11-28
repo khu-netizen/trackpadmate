@@ -12,6 +12,7 @@ public enum ActionSpec: Codable, Equatable, CustomStringConvertible {
     case key(String, modifiers: [String])
     case shell(String)
     case mouse(MouseButton)
+    case media(MediaKey)
 
     private enum CodingKeys: String, CodingKey { case type, key, modifiers, command, button }
 
@@ -32,6 +33,12 @@ public enum ActionSpec: Codable, Equatable, CustomStringConvertible {
                 throw DecodingError.dataCorruptedError(forKey: .button, in: c, debugDescription: "Unknown mouse button \"\(name)\". Use left, middle or right.")
             }
             self = .mouse(button)
+        case "media":
+            let name = try c.decode(String.self, forKey: .key)
+            guard let key = MediaKey(rawValue: name) else {
+                throw DecodingError.dataCorruptedError(forKey: .key, in: c, debugDescription: "Unknown media key \"\(name)\". Use volumeUp, volumeDown or mute.")
+            }
+            self = .media(key)
         default:
             throw DecodingError.dataCorruptedError(forKey: .type, in: c, debugDescription: "Unknown action type \"\(type)\"")
         }
@@ -50,15 +57,19 @@ public enum ActionSpec: Codable, Equatable, CustomStringConvertible {
         case let .mouse(button):
             try c.encode("mouse", forKey: .type)
             try c.encode(button, forKey: .button)
+        case let .media(key):
+            try c.encode("media", forKey: .type)
+            try c.encode(key, forKey: .key)
         }
     }
 
-    /// How the menu shows it: "⌘@", "⌃⇧Tab", "Run: open -a Terminal", "Middle click".
+    /// How the menu shows it: "⌘@", "⌃⇧Tab", "Run: open -a Terminal", "Middle click", "Volume up".
     public var description: String {
         switch self {
         case .key: return keyCaps.joined()
         case let .shell(command): return "Run: " + (command.count > 40 ? command.prefix(39) + "…" : command)
         case let .mouse(button): return button.label
+        case let .media(key): return key.label
         }
     }
 
@@ -84,6 +95,8 @@ public enum ActionSpec: Codable, Equatable, CustomStringConvertible {
             return ShellAction(command: command)
         case let .mouse(button):
             return MouseClickAction(button: button)
+        case let .media(key):
+            return MediaKeyAction(key: key)
         }
     }
 }
