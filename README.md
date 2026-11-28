@@ -1,4 +1,4 @@
-<img src=".github/assets/icon.svg" width="72" alt="">
+<img src=".github/assets/icon.svg?v=2" width="72" alt="">
 
 # TrackpadMate
 
