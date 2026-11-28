@@ -198,4 +198,19 @@ final class TapRecognizerTests: XCTestCase {
         XCTAssertEqual(draft.kind, .tap)
         XCTAssertEqual(draft.gesture, tap2)
     }
+
+    func testDraftKeepsDoubleTap() {
+        var draft = BindingDraft()
+        draft.record(double1)
+        XCTAssertEqual(draft.kind, .tap)
+        XCTAssertEqual(draft.gesture, double1, "recording a double tap must not narrow it to a single tap")
+        let binding = Binding(gesture: double1, action: .key("v", modifiers: ["cmd"]))
+        XCTAssertEqual(BindingDraft(binding).binding, binding, "editing a double-tap binding must keep its taps")
+    }
+
+    func testIsMultiTap() {
+        XCTAssertTrue(Gesture.tap(fingers: 1, taps: 2, pressure: .light).isMultiTap)
+        XCTAssertFalse(Gesture.tap(fingers: 1, taps: 1, pressure: .light).isMultiTap)
+        XCTAssertFalse(Gesture.swipe(fingers: 3, direction: .up).isMultiTap)
+    }
 }

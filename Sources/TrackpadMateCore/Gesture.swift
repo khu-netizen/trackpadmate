@@ -130,4 +130,11 @@ extension Gesture {
         case let .swipe(fingers, _), let .pinch(fingers, _), let .tap(fingers, _, _): return fingers
         }
     }
+
+    /// True for a tap of more than one tap: the settings test view shows the double tap
+    /// over the single tap that comes with it.
+    public var isMultiTap: Bool {
+        if case let .tap(_, taps, _) = self { return taps > 1 }
+        return false
+    }
 }

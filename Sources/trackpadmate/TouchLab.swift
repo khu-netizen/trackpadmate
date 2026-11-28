@@ -87,7 +87,8 @@ final class TouchLab: ObservableObject {
         fingers = active.map { Finger(id: $0.identifier, x: $0.x, y: 1 - $0.y) }
 
         // 2-finger swipes fire on the frame where the fingers lift, often with none left touching.
-        if !fired, let gesture = gestures.first {
+        // A double tap arrives with its single tap: show the double, the one worth binding.
+        if !fired, let gesture = gestures.first(where: \.isMultiTap) ?? gestures.first {
             fired = true
             progress = 1
             heading = nil

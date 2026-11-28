@@ -12,6 +12,7 @@ public struct BindingDraft: Equatable {
     public var direction: Direction?
     public var pinch: PinchDirection?
     public var pressure: TapPressure?
+    public var taps = 1
     public var actionKind = ActionKind.shortcut
     public var clickButton = MouseButton.middle
     public var key: String?
@@ -56,7 +57,7 @@ public struct BindingDraft: Equatable {
         switch gesture {
         case let .swipe(fingers, direction): (kind, self.fingers, self.direction) = (.swipe, fingers, direction)
         case let .pinch(fingers, direction): (kind, self.fingers, pinch) = (.pinch, fingers, direction)
-        case let .tap(fingers, _, pressure): (kind, self.fingers, self.pressure) = (.tap, fingers, pressure)
+        case let .tap(fingers, taps, pressure): (kind, self.fingers, self.taps, self.pressure) = (.tap, fingers, taps, pressure)
         }
     }
 
@@ -64,7 +65,7 @@ public struct BindingDraft: Equatable {
         switch kind {
         case .swipe: return direction.map { .swipe(fingers: fingers, direction: $0) }
         case .pinch: return pinch.map { .pinch(fingers: fingers, direction: $0) }
-        case .tap: return pressure.map { .tap(fingers: fingers, taps: 1, pressure: $0) }
+        case .tap: return pressure.map { .tap(fingers: fingers, taps: taps, pressure: $0) }
         }
     }
 
