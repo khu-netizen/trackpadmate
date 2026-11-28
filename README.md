@@ -2,9 +2,9 @@
 
 # TrackpadMate
 
-Forked from [Snouzy/swipekey](https://github.com/Snouzy/swipekey) — thank you for the foundation. Upstream tunes swipes with strict no-misfire rules; this fork explores light taps, physical presses, and mouse actions instead, and is maintained separately.
+Forked from [Snouzy/swipekey](https://github.com/Snouzy/swipekey) — thank you for the foundation. Upstream tunes swipes with strict no-misfire rules; this fork explores light taps and double-taps, physical presses, position zones, media keys and mouse actions instead, and is maintained separately.
 
-Gestures and keys, your way, on Mac. Turn trackpad gestures into keystrokes and commands, and remap keys, per app or per site. Three fingers up, and it presses Return.
+Gestures and keys, your way, on Mac. Turn trackpad gestures — swipes, taps and presses, anywhere on the pad or in a corner or edge zone — into keystrokes, clicks, media keys and commands, and remap keys, per app or per site. Three fingers up, and it presses Return.
 
 One small background app, one JSON file, no account, no subscription. The code is free software under the MIT license.
 
@@ -16,11 +16,11 @@ One small background app, one JSON file, no account, no subscription. The code i
 
 ## See it in 20 seconds
 
-https://github.com/user-attachments/assets/8ae8eca5-6d44-4450-a904-4cdcdbf22462
+<placeholder for demo video: 20-second tour — light taps copy/paste, 3-finger press middle-clicks, edge double-taps press arrows, a swipe changes the volume>
 
 ## Why
 
-I wanted a three-finger swipe up to press Return. macOS can't map a gesture to a key, and the tool that can, BetterTouchTool, is paid and closed for what is one line of configuration. The open-source options I found were abandoned or did something else. So trackpadmate does that one thing, and is built so the next gesture or action is a small addition, not a rewrite.
+I keep tap-to-click off and live on physical clicks, so the trackpad's taps were going to waste: I wanted light two/three-finger taps for copy/paste and a three-finger press for middle-click, with two-finger presses left alone as right-click. From there the fork grew position zones (corners and edges that find themselves by feel), a single-finger double tap, and real media keys — on top of swipekey's recognition core and no-misfire discipline, which it keeps.
 
 ## How it works
 
@@ -29,7 +29,7 @@ trackpad ─frames─▶ recognizers ─gesture─▶ engine ─▶ actions
            (MultitouchSupport)            (your config)
 ```
 
-trackpadmate reads raw touches from Apple's `MultitouchSupport` framework, the same source the system gestures use. A recognizer turns them into gestures (swipes and pinches with any number of fingers, plus light taps and physical presses), and the engine runs the actions you bound to them: a keystroke with modifiers, a mouse click, or a shell command. It needs Accessibility permission to post keystrokes, and nothing else: no network, no telemetry.
+trackpadmate reads raw touches from Apple's `MultitouchSupport` framework, the same source the system gestures use. A recognizer turns them into gestures (swipes and pinches with any number of fingers, plus light taps, physical presses and single-finger double taps), and the engine runs the actions you bound to them: a keystroke with modifiers, a mouse click, a media key, or a shell command. It needs Accessibility permission to post keystrokes, and nothing else: no network, no telemetry.
 
 Real hands are messy, so recognition allows for how swipes actually happen. The rules were tuned on 169 real swipes, and recognize 168 of them (148 before):
 
@@ -44,6 +44,8 @@ Real hands are messy, so recognition allows for how swipes actually happen. The 
 Each finger must also move the swipe's way, so a pinch or a turn isn't read as a swipe. A 3+ finger swipe that came close but didn't fire writes a line to the log, e.g. `near miss: 3-finger swipe up: 0.042 of 0.050 (too short)`.
 
 Taps are judged when the fingers lift: a quick, still touch with the fingers landing together. trackpadmate also watches the trackpad button, so a light touch and a physical press are different gestures: a 3-finger press can middle-click while 2-finger presses still right-click. Taps need *Secondary click* on *Click with two fingers* and *Look up* off the three-finger tap in Trackpad settings.
+
+Taps and swipes also report where they happened: a binding can answer only in a corner or edge zone (taps where the fingers land, swipes where they start), with each zone's size tunable in Settings. Unzoned bindings answer everywhere, as before.
 
 ## Run it
 
@@ -68,20 +70,17 @@ TrackpadMate puts a small trackpad icon in the menu bar. From it you can pause a
 | `make test` | Unit tests, no trackpad needed |
 | `make uninstall` | Remove the app and the LaunchAgent, keep the config |
 
-`trackpadmate --debug` prints every gesture that fires. `trackpadmate --record <dir>` guides you through a few gestures and saves their raw touches as traces for the tests (pause trackpadmate first).
+`trackpadmate --debug` prints every gesture that fires, with its zone. `trackpadmate --probe-clicks` logs each touch session as TAP or PRESS. `trackpadmate --record <dir>` guides you through a few gestures and saves their raw touches as traces for the tests (pause trackpadmate first).
 
 ## Settings window
 
 Everything in the config can be changed here without touching the JSON, and every change applies as soon as you save.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/settings-bindings-dark.png">
-  <img src=".github/assets/settings-bindings-light.png" width="640" alt="The Bindings tab: one card per gesture, with an animated trackpad on the left and the keys it presses on the right">
-</picture>
+<placeholder for bindings tab screenshots (light + dark): cards including a tap, a zoned double-tap and a media action>
 
-**Add or edit a binding** in three steps: do the gesture on your trackpad (or pick it by hand), press the shortcut you want, review. System shortcuts like ⌘Space are recorded instead of opening Spotlight, and a gesture already in use, or taken by macOS, is flagged before you save.
+**Add or edit a binding** in three steps: do the gesture on your trackpad (or pick it by hand), press the shortcut you want (or pick a click or media key), review. Taps and swipes record which zone they happened in; system shortcuts like ⌘Space are recorded instead of opening Spotlight, and a gesture already in use, or taken by macOS, is flagged before you save.
 
-<img src=".github/assets/settings-add-binding.gif" width="640" alt="Adding a binding: a three-finger swipe down on the trackpad is recognized, then Command Space is picked and the binding saved">
+<placeholder for add-binding recording: record a corner double-tap, pick an arrow key, save>
 
 **Teach a gesture** the way you do it, like setting up Touch ID: in a binding's review, *Teach…* asks for the gesture five times, fills a ring as each one counts (or says why not: wrong number of fingers, another direction, too short), then proposes how far that gesture needs to go, from the shortest of your five. Three-finger gestures only ever get easier this way, two-finger ones only stricter, so scrolling never turns into a swipe. Saved as the binding's `"threshold"`; *Reset* goes back to the global value.
 
@@ -91,7 +90,7 @@ Everything in the config can be changed here without touching the JSON, and ever
 
 **Tune it live** in the *Advanced* tab with your real fingers: they show up in the test area, a bar fills toward the threshold, and it tells you whether the gesture fired (and in which zone) or how much it fell short. Nothing runs while you test.
 
-<img src=".github/assets/settings-sensitivity.gif" width="640" alt="The Advanced test area: three fingers move, the bar fills and the message Fired: 3-finger swipe up → Return appears">
+<placeholder for advanced test-area recording: zone boundaries, sliders redrawing them, a fired zone lighting up>
 
 ## Configure
 
@@ -203,6 +202,17 @@ macOS has no trackpad middle-click: open links in new tabs and close tabs with a
   "action":  { "type": "mouse", "button": "middle" } }
 ```
 
+### Arrow keys from edge double-taps
+
+A single-finger double-tap on the left edge presses Left, on the right edge presses Right. Same gesture, different zones, no clash.
+
+```json
+{ "gesture": { "type": "tap", "fingers": 1, "taps": 2, "pressure": "light" }, "zone": "left",
+  "action":  { "type": "key", "key": "left" } },
+{ "gesture": { "type": "tap", "fingers": 1, "taps": 2, "pressure": "light" }, "zone": "right",
+  "action":  { "type": "key", "key": "right" } }
+```
+
 ### Close a tab or window with a gesture
 
 ```json
@@ -246,11 +256,13 @@ Apple Music; replace `Music` with `Spotify` for Spotify.
 
 ### Change the volume with a trackpad gesture
 
+Native media keys: instant, and the system volume display shows.
+
 ```json
 { "gesture": { "type": "swipe", "fingers": 5, "direction": "right" },
-  "action":  { "type": "shell", "command": "osascript -e 'set volume output volume ((output volume of (get volume settings)) + 10)'" } },
+  "action":  { "type": "media", "key": "volumeUp" } },
 { "gesture": { "type": "swipe", "fingers": 5, "direction": "left" },
-  "action":  { "type": "shell", "command": "osascript -e 'set volume output volume ((output volume of (get volume settings)) - 10)'" } }
+  "action":  { "type": "media", "key": "volumeDown" } }
 ```
 
 ### Open an app or a website with a swipe
@@ -320,7 +332,7 @@ These recipes can also be made in Settings → *Keys*. `remaps` sits next to `bi
 ## Extend it
 
 - **A new action** (open a URL, run a Shortcut): a case in `ActionSpec` and a type that conforms to `Action`, in [`Actions.swift`](Sources/TrackpadMateCore/Actions.swift).
-- **A new gesture** (multi-tap sequences, drawn shapes): a case in [`Gesture`](Sources/TrackpadMateCore/Gesture.swift), a `GestureRecognizer` in [`Recognizers.swift`](Sources/TrackpadMateCore/Recognizers.swift), and one line in `Engine.init`. Recognizers are plain classes fed with touch frames, so they are tested without a trackpad.
+- **A new gesture** (drawn shapes, tap rhythms): a case in [`Gesture`](Sources/TrackpadMateCore/Gesture.swift), a `GestureRecognizer` in [`Recognizers.swift`](Sources/TrackpadMateCore/Recognizers.swift), and one line in `Engine.init`. Recognizers are plain classes fed with touch frames, so they are tested without a trackpad.
 
 ## Repository
 
