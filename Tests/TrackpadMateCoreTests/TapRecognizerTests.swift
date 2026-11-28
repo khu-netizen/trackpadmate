@@ -7,14 +7,15 @@ final class TapRecognizerTests: XCTestCase {
     private let tap2 = Gesture.tap(fingers: 2, taps: 1, pressure: .light)
     private let tap3 = Gesture.tap(fingers: 3, taps: 1, pressure: .light)
     private let press3 = Gesture.tap(fingers: 3, taps: 1, pressure: .firm)
+    private let double1 = Gesture.tap(fingers: 1, taps: 2, pressure: .light)
 
     /// N fingers down together, held still for `hold` seconds, then lifted.
     /// With `lag`, the first finger lands alone at t=0 and the rest join `lag` later.
-    private func tap(_ fingers: Int, hold: Double = 0.08, lag: Double = 0) -> [TouchFrame] {
+    private func tap(_ fingers: Int, hold: Double = 0.08, lag: Double = 0, start: Double = 0) -> [TouchFrame] {
         var hand = Hand()
         var frames: [TouchFrame] = []
-        let join = lag
-        if lag > 0 { frames.append(hand.frame([Hand.fingers(fingers)[0]], at: 0)) }
+        let join = start + lag
+        if lag > 0 { frames.append(hand.frame([Hand.fingers(fingers)[0]], at: start)) }
         for i in 0...2 {
             frames.append(hand.frame(Hand.fingers(fingers), at: join + hold * Double(i) / 3))
         }
@@ -100,6 +101,36 @@ final class TapRecognizerTests: XCTestCase {
         XCTAssertEqual(feed(r, tap(2) + tap(2)), [tap2, tap2])
     }
 
+    func testSingleFingerDoubleTapFiresWhenBound() {
+        let one = Gesture.tap(fingers: 1, taps: 1, pressure: .light)
+        let r = TapRecognizer(isBound: only(one, double1), isPressed: { false })
+        XCTAssertEqual(feed(r, tap(1) + tap(1, start: 0.15)), [one, one, double1])
+    }
+
+    func testDoubleTapFiresWithoutSingleTapBound() {
+        let r = TapRecognizer(isBound: only(double1), isPressed: { false })
+        XCTAssertEqual(feed(r, tap(1) + tap(1, start: 0.15)), [double1])
+    }
+
+    func testTapsTooFarApartDoNotAssemble() {
+        let r = TapRecognizer(isBound: only(double1), isPressed: { false })
+        XCTAssertEqual(feed(r, tap(1) + tap(1, start: 0.3)), [])
+    }
+
+    func testDoubleTapNeedsSamePressure() {
+        var pressing = false
+        let r = TapRecognizer(isBound: only(double1), isPressed: { pressing })
+        XCTAssertEqual(feed(r, tap(1)), [])
+        pressing = true // the second tap presses the button: light + firm is no double tap
+        XCTAssertEqual(feed(r, tap(1, start: 0.15)), [])
+    }
+
+    func testTwoFingerTapsDoNotAssemble() {
+        let double2 = Gesture.tap(fingers: 2, taps: 2, pressure: .light)
+        let r = TapRecognizer(isBound: only(tap2, double2), isPressed: { false })
+        XCTAssertEqual(feed(r, tap(2) + tap(2, start: 0.15)), [tap2, tap2])
+    }
+
     func testTapFiresNoSwipeOrPinch() {
         XCTAssertEqual(feed(SwipeRecognizer(threshold: 0.05), tap(2)), [])
         XCTAssertEqual(feed(PinchRecognizer(threshold: 0.03), tap(2)), [])
@@ -118,6 +149,20 @@ final class TapRecognizerTests: XCTestCase {
         var hand = Hand()
         for frame in tap(2) { engine.handle(frame, device: 1) }
         _ = hand
+        wait(for: [fired], timeout: 1)
+    }
+
+    func testEngineFiresDoubleTapBinding() throws {
+        let engine = try Engine(
+            config: Config(bindings: [Binding(gesture: double1, action: harmless)]),
+            heldModifiers: { [] }, buttonPressed: { false }
+        )
+        let fired = expectation(description: "double tap fires")
+        engine.onGesture = { trigger in
+            XCTAssertEqual(trigger.gesture, self.double1)
+            fired.fulfill()
+        }
+        for frame in tap(1) + tap(1, start: 0.15) { engine.handle(frame, device: 1) }
         wait(for: [fired], timeout: 1)
     }
 

@@ -358,7 +358,9 @@ public final class PinchRecognizer: GestureRecognizer {
 /// Emits `.tap` when fingers touch briefly, stay nearly still and land together, judged when
 /// they lift. Light (no button) or firm (button down during the touch) comes from `isPressed`,
 /// asked on every frame: a press releases after the fingers leave, so the lift frame counts too.
-/// Single taps only: a bound multi-tap never fires until tap assembly exists.
+/// Single-finger taps assemble into double taps: two quick ones of the same pressure fire
+/// `.tap(fingers: 1, taps: 2, ...)` when bound, with no hold-back (a bound single tap still
+/// fires on the first tap). Other multi-taps never fire until general tap assembly exists.
 public final class TapRecognizer: GestureRecognizer {
     /// A tap lasts this long at most, from first touch to lift, in seconds.
     public var maxDuration: Double
@@ -367,6 +369,9 @@ public final class TapRecognizer: GestureRecognizer {
     /// Every finger must land within this window, in seconds, so a finger joining a long
     /// touch isn't read as a tap together.
     public var landingSpread: Double
+    /// Two single-finger taps this close together (lift to lift, in seconds) assemble into a
+    /// double tap. Same timing as the key remaps (`DoubleTapper.defaultWindow`).
+    public var doubleTapWindow: Double
 
     private let isBound: IsBound
     private let isPressed: () -> Bool
@@ -377,16 +382,22 @@ public final class TapRecognizer: GestureRecognizer {
     private var landedAt: [Int: Double] = [:]
     private var maxMoveSeen = 0.0
     private var sawButton = false
+    /// The tap that completed last (fingers, pressure, lift time): a matching single-finger
+    /// tap within `doubleTapWindow` assembles into a double tap. Survives `reset`, which
+    /// only clears the touch session in progress.
+    private var lastTap: (fingers: Int, pressure: TapPressure, at: Double)?
 
     /// `isPressed` reports the physical button right now; without it (nil at the engine)
     /// this recognizer is left out, so presses are never misread as light taps.
     public init(
         maxDuration: Double = 0.3, maxMove: Double = 0.02, landingSpread: Double = 0.15,
+        doubleTapWindow: Double = 0.25,
         isBound: @escaping IsBound = { _ in true }, isPressed: @escaping () -> Bool
     ) {
         self.maxDuration = maxDuration
         self.maxMove = maxMove
         self.landingSpread = landingSpread
+        self.doubleTapWindow = doubleTapWindow
         self.isBound = isBound
         self.isPressed = isPressed
     }
@@ -421,9 +432,19 @@ public final class TapRecognizer: GestureRecognizer {
               time - startTime <= maxDuration,
               maxMoveSeen <= maxMove,
               spread <= landingSpread
-        else { return [] }
-        let gesture = Gesture.tap(fingers: maxFingers, taps: 1, pressure: (sawButton || pressedAtLift) ? .firm : .light)
-        return isBound(gesture) ? [gesture] : []
+        else {
+            lastTap = nil // a touch that isn't a tap breaks the chain
+            return []
+        }
+        let pressure: TapPressure = (sawButton || pressedAtLift) ? .firm : .light
+        let gesture = Gesture.tap(fingers: maxFingers, taps: 1, pressure: pressure)
+        var fired = isBound(gesture) ? [gesture] : []
+        if maxFingers == 1, let last = lastTap, last.fingers == 1, last.pressure == pressure, time - last.at <= doubleTapWindow {
+            let double = Gesture.tap(fingers: 1, taps: 2, pressure: pressure)
+            if isBound(double) { fired.append(double) }
+        }
+        lastTap = (maxFingers, pressure, time)
+        return fired
     }
 
     private func reset() {
