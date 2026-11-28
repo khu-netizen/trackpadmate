@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="trackpadmate concept: bold ripple trio twenty percent">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A3550"/>
+      <stop offset="1" stop-color="#151C2D"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
+  <rect x="24" y="24" width="80" height="80" rx="14" fill="none" stroke="#46537A" stroke-width="3.6"/>
+  <circle cx="67" cy="78" r="6" fill="none" stroke="#7AA2FF" stroke-opacity="0.2" stroke-width="1.2"/>
+  <circle cx="67" cy="78" r="4.2" fill="none" stroke="#7AA2FF" stroke-opacity="0.6" stroke-width="1.2"/>
+  <circle cx="79" cy="78" r="7.8" fill="none" stroke="#7AA2FF" stroke-opacity="0.2" stroke-width="1.2"/>
+  <circle cx="79" cy="78" r="5.4" fill="none" stroke="#7AA2FF" stroke-opacity="0.6" stroke-width="1.2"/>
+  <circle cx="93" cy="78" r="9.6" fill="none" stroke="#7AA2FF" stroke-opacity="0.2" stroke-width="1.2"/>
+  <circle cx="93" cy="78" r="6.6" fill="none" stroke="#7AA2FF" stroke-opacity="0.6" stroke-width="1.2"/>
+  <circle cx="67" cy="78" r="1.8" fill="#8AA9FF"/>
+  <circle cx="79" cy="78" r="2.4" fill="#8AA9FF"/>
+  <circle cx="93" cy="78" r="3" fill="#8AA9FF"/>
+</svg>
