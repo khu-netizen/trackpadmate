@@ -89,9 +89,9 @@ Everything in the config can be changed here without touching the JSON, and ever
 
 **Keep shortcuts quiet in some places** in the *Exclusions* tab: pick an app or type a website, for all shortcuts or only some of them. A key excluded this way types right away, with no double-tap delay.
 
-**Tune the sensitivity** with your real fingers: they show up live in the test area, a bar fills toward the threshold, and it tells you whether the swipe fired or how much it fell short. Nothing runs while you test.
+**Tune it live** in the *Advanced* tab with your real fingers: they show up in the test area, a bar fills toward the threshold, and it tells you whether the gesture fired (and in which zone) or how much it fell short. Nothing runs while you test.
 
-<img src=".github/assets/settings-sensitivity.gif" width="640" alt="The Sensitivity test area: three fingers move, the bar fills and the message Fired: 3-finger swipe up → Return appears">
+<img src=".github/assets/settings-sensitivity.gif" width="640" alt="The Advanced test area: three fingers move, the bar fills and the message Fired: 3-finger swipe up → Return appears">
 
 ## Configure
 

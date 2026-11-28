@@ -164,6 +164,8 @@ struct LiveTrackpad<Idle: View>: View {
                     .fill(LinearGradient(colors: [Theme.padTop, Theme.padBottom], startPoint: .top, endPoint: .bottom))
                 RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.cardBorder)
                 zoneOverlay(in: geometry.size)
+                    .frame(width: geometry.size.width, height: geometry.size.height)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
                 if lab.fingers.isEmpty {
                     idle().padding()
                 }
@@ -176,6 +178,9 @@ struct LiveTrackpad<Idle: View>: View {
                 }
             }
         }
+        // The pad's shape is hardware, so its ratio never flexes: typical trackpad
+        // proportions, and window resizing flows around it instead.
+        .aspectRatio(1.6, contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Live trackpad")
         .accessibilityValue(lab.fingers.isEmpty ? "No fingers" : "\(lab.fingers.count) fingers")
@@ -208,10 +213,13 @@ struct LiveTrackpad<Idle: View>: View {
             return false
         }()
         return Rectangle()
-            .fill(Theme.accent.opacity(active ? 0.3 : 0.08))
-            .overlay(Rectangle().strokeBorder(Theme.accent.opacity(active ? 0.9 : 0.3), lineWidth: 1))
+            .fill(active ? Theme.accent.opacity(0.22) : Color.clear)
+            .overlay(Rectangle().strokeBorder(
+                active ? Theme.accent : Color(nsColor: .separatorColor), lineWidth: 1
+            ))
             .frame(width: w, height: h)
             .position(x: x + w / 2, y: y + h / 2)
+            .animation(.easeInOut(duration: 0.2), value: active)
     }
 }
 

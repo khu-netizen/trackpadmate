@@ -1,9 +1,9 @@
 import SwiftUI
 import TrackpadMateCore
 
-/// The Sensitivity tab: two thresholds, and a test area with the real fingers and a bar that
-/// fills toward the threshold. Nothing fires while testing; the thresholds save when a slider is let go.
-struct SensitivityView: View {
+/// The Advanced tab: travel thresholds and zone sizes, and a test area with the real fingers
+/// and a bar that fills toward the threshold. Nothing fires while testing; sliders save on release.
+struct AdvancedView: View {
     @ObservedObject var store: ConfigStore
     @ObservedObject var lab: TouchLab
     @State private var swipe: Double
@@ -24,21 +24,23 @@ struct SensitivityView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Sensitivity").font(.system(size: 20, weight: .bold))
-                Text("How far your fingers travel before a gesture fires. Try it on your trackpad: the bar fills, and the gesture fires when it's full.")
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack(alignment: .top, spacing: 22) {
-                VStack(spacing: 14) {
-                    slider("Swipe distance", value: $swipe, range: 0.04...0.25, low: "Hair trigger", high: "Long swipes only")
-                    slider("Pinch distance", value: $pinch, range: 0.02...0.12, low: "Small pinch", high: "Big pinch")
-                    zonesCard
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Advanced").font(.system(size: 20, weight: .bold))
+                    Text("Travel distances and zone sizes. Try them on your trackpad: the bar fills, and fired zones light up.")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(minWidth: 220, maxWidth: 300)
-                testArea
+                HStack(alignment: .top, spacing: 22) {
+                    VStack(spacing: 14) {
+                        slider("Swipe distance", value: $swipe, range: 0.04...0.25, low: "Hair trigger", high: "Long swipes only")
+                        slider("Pinch distance", value: $pinch, range: 0.02...0.12, low: "Small pinch", high: "Big pinch")
+                        zonesCard
+                    }
+                    .frame(minWidth: 220, maxWidth: 300)
+                    testArea
+                }
             }
         }
         .capturingTouches(lab, swipe: swipe, pinch: pinch)
@@ -83,7 +85,6 @@ struct SensitivityView: View {
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
             }
-            .frame(minHeight: 200)
             ProgressView(value: lab.progress)
                 .tint(lab.progress >= 1 ? .green : Theme.accent)
                 .animation(.easeOut(duration: 0.08), value: lab.progress)

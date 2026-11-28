@@ -15,20 +15,22 @@ final class SettingsWindow {
         do { try store.refreshFromDisk() } catch { MenuBar.show(error) }
         if window == nil {
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 720, height: 580),
+                contentRect: NSRect(x: 0, y: 0, width: 720, height: 660),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                 backing: .buffered, defer: false
             )
             window.title = "TrackpadMate Settings"
             // The tab header's colour runs up under the title, as in System Settings.
             window.titlebarAppearsTransparent = true
+            // ...which would print the title over the tabs: hide the text instead.
+            window.titleVisibility = .hidden
             window.isReleasedWhenClosed = false
             window.contentMinSize = NSSize(width: 560, height: 420)
             let controller = NSHostingController(rootView: SettingsView(store: store))
             // Let SwiftUI set only the minimum size, or it shrinks the window to it.
             controller.sizingOptions = .minSize
             window.contentViewController = controller
-            window.setContentSize(NSSize(width: 720, height: 580))
+            window.setContentSize(NSSize(width: 720, height: 660))
             window.center()
             // Back from editing config.json by hand: show what's in the file now.
             NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: window, queue: .main) { [weak self] _ in
@@ -63,14 +65,14 @@ enum Theme {
 }
 
 enum SettingsTab: CaseIterable {
-    case bindings, keys, exclusions, sensitivity, general
+    case bindings, keys, exclusions, advanced, general
 
     var title: String {
         switch self {
         case .bindings: return "Bindings"
         case .keys: return "Keys"
         case .exclusions: return "Exclusions"
-        case .sensitivity: return "Sensitivity"
+        case .advanced: return "Advanced"
         case .general: return "General"
         }
     }
@@ -80,7 +82,7 @@ enum SettingsTab: CaseIterable {
         case .bindings: return "hand.draw"
         case .keys: return "keyboard"
         case .exclusions: return "nosign"
-        case .sensitivity: return "slider.horizontal.3"
+        case .advanced: return "slider.horizontal.3"
         case .general: return "gearshape"
         }
     }
@@ -120,7 +122,7 @@ struct SettingsView: View {
                 case .bindings: BindingsView(store: store)
                 case .keys: KeysView(store: store)
                 case .exclusions: ExclusionsView(store: store)
-                case .sensitivity: SensitivityView(store: store)
+                case .advanced: AdvancedView(store: store)
                 case .general: GeneralView(store: store)
                 }
             }

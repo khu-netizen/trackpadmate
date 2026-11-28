@@ -116,7 +116,6 @@ struct BindingEditor: View {
                     }
                     .multilineTextAlignment(.center)
                 }
-                .frame(height: 160)
                 if let gesture = draft.gesture {
                     VStack(spacing: 8) {
                         Text("Recognized").font(.caption.weight(.semibold)).foregroundStyle(.green)

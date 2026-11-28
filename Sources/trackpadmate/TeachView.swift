@@ -105,7 +105,6 @@ struct TeachView: View {
             LiveTrackpad(lab: store.lab) {
                 Text("Your fingers show up here").font(.caption).foregroundStyle(.secondary)
             }
-            .frame(height: 150)
         }
     }
 
