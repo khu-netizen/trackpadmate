@@ -14,7 +14,7 @@ final class TouchLab: ObservableObject {
     }
 
     enum Outcome: Equatable {
-        case fired(TrackpadMateCore.Gesture)
+        case fired(TrackpadMateCore.Gesture, TrackpadZone)
         case tooShort(traveled: Double, needed: Double)
         /// Far enough but not a swipe: slow or long (a scroll), diagonal, or fingers apart.
         case notQuick
@@ -26,8 +26,8 @@ final class TouchLab: ObservableObject {
     @Published private(set) var heading: String?
     @Published private(set) var outcome: Outcome?
 
-    /// Called with each gesture recognized while capturing (on the main queue).
-    var onGesture: ((TrackpadMateCore.Gesture) -> Void)?
+    /// Called with each gesture recognized while capturing, and where it happened (on the main queue).
+    var onGesture: ((TrackpadMateCore.Gesture, TrackpadZone) -> Void)?
     /// Called with every frame while capturing (on the main queue), e.g. to teach a gesture.
     var onFrame: ((TouchFrame) -> Void)?
 
@@ -38,10 +38,20 @@ final class TouchLab: ObservableObject {
     private var tap: TapRecognizer
     private var fired = false
     private var longestSwipe = 0.0
+    /// Corner/edge sizes as drawn and recognized here: always the engine's, so the test
+    /// view matches what the bindings answer to.
+    var zoneSizes = TrackpadZoneSizes()
 
     init(engine: Engine) {
         self.engine = engine
         tap = TapRecognizer(isPressed: engine.buttonPressed ?? { false })
+        syncZoneSizes()
+    }
+
+    private func syncZoneSizes() {
+        zoneSizes = engine.zoneSizes
+        swipe.zoneSizes = zoneSizes
+        tap.zoneSizes = zoneSizes
     }
 
     var swipeThreshold: Double { swipe.threshold }
@@ -52,6 +62,7 @@ final class TouchLab: ObservableObject {
         self.swipe = SwipeRecognizer(threshold: swipe)
         self.pinch = PinchRecognizer(threshold: pinch)
         self.tap = TapRecognizer(isPressed: engine.buttonPressed ?? { false })
+        syncZoneSizes()
     }
 
     /// Starts capturing for one more view; the engine goes back to normal when the last one stops.
@@ -82,18 +93,22 @@ final class TouchLab: ObservableObject {
     private func process(_ frame: TouchFrame) {
         guard users > 0 else { return }
         onFrame?(frame)
-        let gestures = swipe.process(frame) + pinch.process(frame) + tap.process(frame)
+        let emitted = [
+            swipe.process(frame).map { (gesture: $0, zone: swipe.zone(for: $0)) },
+            pinch.process(frame).map { (gesture: $0, zone: pinch.zone(for: $0)) },
+            tap.process(frame).map { (gesture: $0, zone: tap.zone(for: $0)) },
+        ].flatMap { $0 }
         let active = frame.touches.filter(\.isTouching)
         fingers = active.map { Finger(id: $0.identifier, x: $0.x, y: 1 - $0.y) }
 
         // 2-finger swipes fire on the frame where the fingers lift, often with none left touching.
         // A double tap arrives with its single tap: show the double, the one worth binding.
-        if !fired, let gesture = gestures.first(where: \.isMultiTap) ?? gestures.first {
+        if !fired, let pick = emitted.first(where: { $0.gesture.isMultiTap }) ?? emitted.first {
             fired = true
             progress = 1
             heading = nil
-            outcome = .fired(gesture)
-            onGesture?(gesture)
+            outcome = .fired(pick.gesture, pick.zone)
+            onGesture?(pick.gesture, pick.zone)
         }
 
         guard !active.isEmpty else {
@@ -137,6 +152,7 @@ struct LiveTrackpad<Idle: View>: View {
                 RoundedRectangle(cornerRadius: 14)
                     .fill(LinearGradient(colors: [Theme.padTop, Theme.padBottom], startPoint: .top, endPoint: .bottom))
                 RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.cardBorder)
+                zoneOverlay(in: geometry.size)
                 if lab.fingers.isEmpty {
                     idle().padding()
                 }
@@ -152,6 +168,36 @@ struct LiveTrackpad<Idle: View>: View {
         .accessibilityElement()
         .accessibilityLabel("Live trackpad")
         .accessibilityValue(lab.fingers.isEmpty ? "No fingers" : "\(lab.fingers.count) fingers")
+    }
+
+    /// Corner and edge boundaries at their real sizes, so zone taps and swipes can be aimed
+    /// (view origin is top-left, the pad's top). The zone of the gesture that just fired stands out.
+    private func zoneOverlay(in size: CGSize) -> some View {
+        let sizes = lab.zoneSizes
+        let w = size.width, h = size.height
+        let cx = sizes.corner * w, cy = sizes.corner * h
+        let tb = sizes.topBottom * h, sd = sizes.sides * w
+        return Group {
+            zoneBlock(.topLeft, x: 0, y: 0, w: cx, h: cy)
+            zoneBlock(.topRight, x: w - cx, y: 0, w: cx, h: cy)
+            zoneBlock(.bottomLeft, x: 0, y: h - cy, w: cx, h: cy)
+            zoneBlock(.bottomRight, x: w - cx, y: h - cy, w: cx, h: cy)
+            zoneBlock(.top, x: cx, y: 0, w: w - 2 * cx, h: tb)
+            zoneBlock(.bottom, x: cx, y: h - tb, w: w - 2 * cx, h: tb)
+            zoneBlock(.left, x: 0, y: tb, w: sd, h: h - 2 * tb)
+            zoneBlock(.right, x: w - sd, y: tb, w: sd, h: h - 2 * tb)
+        }
+    }
+
+    private func zoneBlock(_ zone: TrackpadZone, x: CGFloat, y: CGFloat, w: CGFloat, h: CGFloat) -> some View {
+        let active: Bool = {
+            if case let .fired(_, firedZone) = lab.outcome { return firedZone == zone }
+            return false
+        }()
+        return Rectangle()
+            .fill(Theme.accent.opacity(active ? 0.3 : 0.08))
+            .frame(width: w, height: h)
+            .position(x: x + w / 2, y: y + h / 2)
     }
 }
 

@@ -92,9 +92,12 @@ struct SensitivityView: View {
 
     private var status: (text: String, color: Color) {
         switch lab.outcome {
-        case let .fired(gesture):
-            let actions = store.config.bindings.filter { $0.gesture == gesture && $0.holding.isEmpty }.map(\.action.description)
-            return ("Fired: \(gesture) → \(actions.isEmpty ? "no binding" : actions.joined(separator: ", "))", .green)
+        case let .fired(gesture, zone):
+            let actions = store.config.bindings.filter {
+                $0.gesture == gesture && $0.holding.isEmpty && ($0.zone == nil || $0.zone == zone)
+            }.map(\.action.description)
+            let where_ = zone == .anywhere ? "" : " in \(zone)"
+            return ("Fired: \(gesture)\(where_) → \(actions.isEmpty ? "no binding" : actions.joined(separator: ", "))", .green)
         case let .tooShort(traveled, needed):
             return (String(format: "Too short: traveled %.2f, needs %.2f. Lower the distance or swipe further.", traveled, needed), .orange)
         case .notQuick:

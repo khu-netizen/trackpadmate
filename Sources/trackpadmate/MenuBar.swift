@@ -43,7 +43,11 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     /// Called on the main queue for every recognized gesture.
     func gestureFired(_ trigger: Trigger) {
-        let actions = store.config.bindings.filter { (try? $0.trigger()) == trigger }.map(\.action.description)
+        let actions = store.config.bindings.filter {
+            guard let mine = try? $0.trigger() else { return false }
+            return mine.gesture == trigger.gesture && mine.held == trigger.held
+                && (mine.zone == .anywhere || mine.zone == trigger.zone)
+        }.map(\.action.description)
         lastGesture = "\(trigger) → \(actions.isEmpty ? "no binding" : actions.joined(separator: ", "))"
     }
 

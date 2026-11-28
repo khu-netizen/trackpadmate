@@ -8,15 +8,18 @@ public struct Binding: Codable, Equatable {
     public var action: ActionSpec
     /// This gesture's own distance, taught from examples (Teach). Nil: the global threshold.
     public var threshold: Double?
+    /// Where on the pad the gesture must happen. Nil: anywhere.
+    public var zone: TrackpadZone?
 
-    public init(gesture: Gesture, holding: [String] = [], action: ActionSpec, threshold: Double? = nil) {
+    public init(gesture: Gesture, holding: [String] = [], action: ActionSpec, threshold: Double? = nil, zone: TrackpadZone? = nil) {
         self.gesture = gesture
         self.holding = holding
         self.action = action
         self.threshold = threshold
+        self.zone = zone
     }
 
-    private enum CodingKeys: String, CodingKey { case gesture, holding, action, threshold }
+    private enum CodingKeys: String, CodingKey { case gesture, holding, action, threshold, zone }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -24,6 +27,7 @@ public struct Binding: Codable, Equatable {
         holding = try c.decodeIfPresent([String].self, forKey: .holding) ?? []
         action = try c.decode(ActionSpec.self, forKey: .action)
         threshold = try c.decodeIfPresent(Double.self, forKey: .threshold)
+        zone = try c.decodeIfPresent(TrackpadZone.self, forKey: .zone)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -32,11 +36,12 @@ public struct Binding: Codable, Equatable {
         if !holding.isEmpty { try c.encode(holding, forKey: .holding) }
         try c.encode(action, forKey: .action)
         try c.encodeIfPresent(threshold, forKey: .threshold)
+        try c.encodeIfPresent(zone, forKey: .zone)
     }
 
-    /// The gesture plus held modifiers this binding answers to.
+    /// The gesture plus held modifiers and zone this binding answers to.
     public func trigger() throws -> Trigger {
-        Trigger(gesture: gesture, held: try KeyCodes.flags(for: holding))
+        Trigger(gesture: gesture, held: try KeyCodes.flags(for: holding), zone: zone ?? .anywhere)
     }
 }
 
@@ -48,6 +53,14 @@ public struct Config: Codable, Equatable {
     /// Swallow scroll events while this many fingers (or more) touch the trackpad, so a swipe
     /// doesn't also scroll the window underneath. 0 turns it off.
     public var blockScrollWithFingers: Int
+    /// Corner-zone squares' edge, in normalized trackpad units.
+    public var cornerSize: Double
+    /// Top/bottom edge strips' depth, in normalized trackpad units.
+    public var edgeDepthTopBottom: Double
+    /// Left/right edge strips' depth, in normalized trackpad units.
+    public var edgeDepthSides: Double
+    /// Corner/edge sizes as the recognizers take them.
+    public var zoneSizes: TrackpadZoneSizes { TrackpadZoneSizes(corner: cornerSize, topBottom: edgeDepthTopBottom, sides: edgeDepthSides) }
     public var bindings: [Binding]
     /// Key events to rewrite, e.g. to fix a shortcut another app sends without its modifiers.
     public var remaps: [KeyRemap]
@@ -62,6 +75,7 @@ public struct Config: Codable, Equatable {
 
     public init(
         swipeThreshold: Double = 0.12, pinchThreshold: Double = 0.05, blockScrollWithFingers: Int = 3,
+        cornerSize: Double = 0.1, edgeDepthTopBottom: Double = 0.125, edgeDepthSides: Double = 0.1,
         bindings: [Binding], remaps: [KeyRemap] = [], exclusions: [Exclusion] = [], menuBarIcon: Bool = true, dockIcon: Bool = false, editor: String? = nil
     ) {
         self.remaps = remaps
@@ -72,16 +86,22 @@ public struct Config: Codable, Equatable {
         self.swipeThreshold = swipeThreshold
         self.pinchThreshold = pinchThreshold
         self.blockScrollWithFingers = blockScrollWithFingers
+        self.cornerSize = cornerSize
+        self.edgeDepthTopBottom = edgeDepthTopBottom
+        self.edgeDepthSides = edgeDepthSides
         self.bindings = bindings
     }
 
-    public enum CodingKeys: String, CodingKey { case swipeThreshold, pinchThreshold, blockScrollWithFingers, bindings, remaps, exclusions, menuBarIcon, dockIcon, editor }
+    public enum CodingKeys: String, CodingKey { case swipeThreshold, pinchThreshold, blockScrollWithFingers, cornerSize, edgeDepthTopBottom, edgeDepthSides, bindings, remaps, exclusions, menuBarIcon, dockIcon, editor }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         swipeThreshold = try c.decodeIfPresent(Double.self, forKey: .swipeThreshold) ?? 0.12
         pinchThreshold = try c.decodeIfPresent(Double.self, forKey: .pinchThreshold) ?? 0.05
         blockScrollWithFingers = try c.decodeIfPresent(Int.self, forKey: .blockScrollWithFingers) ?? 3
+        cornerSize = try c.decodeIfPresent(Double.self, forKey: .cornerSize) ?? 0.1
+        edgeDepthTopBottom = try c.decodeIfPresent(Double.self, forKey: .edgeDepthTopBottom) ?? 0.125
+        edgeDepthSides = try c.decodeIfPresent(Double.self, forKey: .edgeDepthSides) ?? 0.1
         bindings = try c.decode([Binding].self, forKey: .bindings)
         remaps = try c.decodeIfPresent([KeyRemap].self, forKey: .remaps) ?? []
         exclusions = try c.decodeIfPresent([Exclusion].self, forKey: .exclusions) ?? []

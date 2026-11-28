@@ -116,13 +116,17 @@ Everything in the config can be changed here without touching the JSON, and ever
 
 | Field | Values |
 |---|---|
-| `gesture` | `swipe` with `fingers` (2 and up) and `direction` (`up`, `down`, `left`, `right`); `pinch` with `fingers` (2 and up) and `direction` (`in` toward the centre, `out` apart); or `tap` with `fingers`, `taps` (1 for now) and `pressure` (`light` for a touch without clicking, `firm` for a physical press) |
+| `gesture` | `swipe` with `fingers` (2 and up) and `direction` (`up`, `down`, `left`, `right`); `pinch` with `fingers` (2 and up) and `direction` (`in` toward the centre, `out` apart); or `tap` with `fingers`, `taps` (1, or 2 for a single-finger double tap) and `pressure` (`light` for a touch without clicking, `firm` for a physical press) |
 | `holding` | optional: modifier keys you hold on the keyboard during the gesture (`cmd`, `shift`, `option`, `control`). The binding fires only with exactly those held, so a plain swipe and a ⌘ + swipe can do different things |
 | `threshold` | optional, per binding: how far this gesture must go (same units as `swipeThreshold` / `pinchThreshold`), usually set with *Teach…* in Settings. When missing, the global value is used |
+| `zone` | optional, per binding: where on the pad the gesture must happen — `topLeft`, `top`, `topRight`, `left`, `center`, `right`, `bottomLeft`, `bottom`, `bottomRight`. Taps use where the fingers land, swipes where they start; pinches can't have one. When missing, the binding answers everywhere |
 | `action` | `key` with `key` and optional `modifiers` (`cmd`, `shift`, `option`, `control`, `fn`); `shell` with `command`; or `mouse` with `button` (`left`, `middle`, `right`), clicked where the cursor is |
 | `key` | `a`–`z`, `0`–`9`, punctuation, `return`, `enter`, `tab`, `space`, `delete`, `escape`, arrows, `home`, `end`, `pageup`, `pagedown`, `f1`–`f12`, or a numeric key code. Characters follow your keyboard layout: `z` is the key that types z, on QWERTY, AZERTY, QWERTZ or Dvorak |
 | `swipeThreshold` | how far the fingers travel before it fires, as a fraction of the trackpad (default `0.12`) |
 | `pinchThreshold` | how much the fingers close or spread before a pinch fires, as a fraction of the trackpad (default `0.05`) |
+| `cornerSize` | edge length of the corner zones, as a fraction of the trackpad (default `0.1`) |
+| `edgeDepthTopBottom` | depth of the top/bottom edge strips, as a fraction of the trackpad (default `0.125`) |
+| `edgeDepthSides` | depth of the left/right edge strips, as a fraction of the trackpad (default `0.1`) |
 | `blockScrollWithFingers` | swallow scrolling while this many fingers (or more) touch the trackpad, so a swipe doesn't also scroll the window underneath (default `3`, `0` turns it off) |
 | `menuBarIcon` | show the menu bar icon (default `true`, also in the settings window). Set it back to `true` and `make restart` if you hid it and want it back |
 | `dockIcon` | show an icon in the Dock; a click on it opens the settings, and Quit in the Dock only removes the icon: TrackpadMate stays in the menu bar, and the icon comes back when you open the settings or log in again (default `false`, also in the settings window) |

@@ -6,6 +6,8 @@ public protocol GestureRecognizer: AnyObject {
     func process(_ frame: TouchFrame) -> [Gesture]
     /// The near miss of the touch session that just ended, once (see `NearMiss`).
     func takeNearMiss() -> NearMiss?
+    /// Where the gesture just emitted happened. Asked right after `process` returns it.
+    func zone(for gesture: Gesture) -> TrackpadZone
 }
 
 /// Whether a gesture has a binding right now. A recognizer only fires (and stops for the rest of
@@ -36,6 +38,8 @@ public struct NearMiss: Equatable, CustomStringConvertible {
 extension GestureRecognizer {
     /// Recognizers that don't report near misses.
     public func takeNearMiss() -> NearMiss? { nil }
+    /// Recognizers without zone support: matches unzoned bindings only.
+    public func zone(for gesture: Gesture) -> TrackpadZone { .anywhere }
 }
 
 /// Emits `.swipe` when every finger on the pad moves together past `threshold`.
@@ -59,6 +63,8 @@ public final class SwipeRecognizer: GestureRecognizer {
     /// Every finger must move the swipe's way by at least this share of the distance needed, so
     /// fingers spreading or turning aren't read as a swipe.
     public var agreeFraction: Double
+    /// What counts as a corner or an edge when reporting where a swipe started.
+    public var zoneSizes: TrackpadZoneSizes
 
     /// How far the fingers have moved since they settled (the mean of each finger's own
     /// movement, so a finger lifting doesn't make it jump), for showing progress.
@@ -69,6 +75,9 @@ public final class SwipeRecognizer: GestureRecognizer {
     private var fingerCount = 0
     /// Where each measured finger was when the measure started.
     private var starts: [Int: (x: Double, y: Double)] = [:]
+    /// The zone covering the fingers when the measure started: what `zone(for:)` reports.
+    /// Survives `reset`, since 2-finger swipes emit on the lift that resets.
+    private var startZone: TrackpadZone?
     /// Fingers already lifted from a 3+ finger measure: no finger can still land, so no wait.
     private var lifting = false
     /// When the first finger lifted. An early lift is the hand leaving: it gets `liftWindow` to
@@ -107,7 +116,7 @@ public final class SwipeRecognizer: GestureRecognizer {
     public init(
         threshold: Double = 0.12, axisRatio: Double = 2.0, isBound: @escaping IsBound = { _ in true }, settle: Double = 0.1,
         flickFraction: Double = 0.5, flickSpeed: Double = 1.0, flickWindow: Double = 0.05, agreeFraction: Double = 0.25,
-        physicalAxisRatio: Double = 1.2
+        physicalAxisRatio: Double = 1.2, zoneSizes: TrackpadZoneSizes = TrackpadZoneSizes()
     ) {
         self.threshold = threshold
         self.axisRatio = axisRatio
@@ -118,6 +127,7 @@ public final class SwipeRecognizer: GestureRecognizer {
         self.flickSpeed = flickSpeed
         self.flickWindow = flickWindow
         self.agreeFraction = agreeFraction
+        self.zoneSizes = zoneSizes
     }
 
     public func process(_ frame: TouchFrame) -> [Gesture] {
@@ -145,6 +155,7 @@ public final class SwipeRecognizer: GestureRecognizer {
         if !earlyLift && (!known || active.count != fingerCount) {
             fingerCount = active.count
             starts = Dictionary(active.map { ($0.identifier, (x: $0.x, y: $0.y)) }, uniquingKeysWith: { first, _ in first })
+            startZone = zoneSizes.zone(covering: active.map { (x: $0.x, y: $0.y) })
             lifting = false
             travel = (0, 0)
             samples = [(frame.timestamp, 0, 0)]
@@ -231,6 +242,9 @@ public final class SwipeRecognizer: GestureRecognizer {
         defer { endedMiss = nil }
         return endedMiss
     }
+
+    /// Where the swipe started (the centroid when measuring began).
+    public func zone(for gesture: Gesture) -> TrackpadZone { startZone ?? .anywhere }
 
     private func trackLandings(_ touching: [Touch], at time: Double) {
         let ids = Set(touching.map(\.identifier))
@@ -372,6 +386,8 @@ public final class TapRecognizer: GestureRecognizer {
     /// Two single-finger taps this close together (lift to lift, in seconds) assemble into a
     /// double tap. Same timing as the key remaps (`DoubleTapper.defaultWindow`).
     public var doubleTapWindow: Double
+    /// What counts as a corner or an edge when reporting where a tap landed.
+    public var zoneSizes: TrackpadZoneSizes
 
     private let isBound: IsBound
     private let isPressed: () -> Bool
@@ -386,21 +402,28 @@ public final class TapRecognizer: GestureRecognizer {
     /// tap within `doubleTapWindow` assembles into a double tap. Survives `reset`, which
     /// only clears the touch session in progress.
     private var lastTap: (fingers: Int, pressure: TapPressure, at: Double)?
+    /// Where the tap that completed last landed: what `zone(for:)` reports.
+    private var lastZone: TrackpadZone?
 
     /// `isPressed` reports the physical button right now; without it (nil at the engine)
     /// this recognizer is left out, so presses are never misread as light taps.
     public init(
         maxDuration: Double = 0.3, maxMove: Double = 0.02, landingSpread: Double = 0.15,
         doubleTapWindow: Double = 0.25,
-        isBound: @escaping IsBound = { _ in true }, isPressed: @escaping () -> Bool
+        isBound: @escaping IsBound = { _ in true }, isPressed: @escaping () -> Bool,
+        zoneSizes: TrackpadZoneSizes = TrackpadZoneSizes()
     ) {
         self.maxDuration = maxDuration
         self.maxMove = maxMove
         self.landingSpread = landingSpread
         self.doubleTapWindow = doubleTapWindow
+        self.zoneSizes = zoneSizes
         self.isBound = isBound
         self.isPressed = isPressed
     }
+
+    /// Where the tap that completed last landed (its fingers' centroid).
+    public func zone(for gesture: Gesture) -> TrackpadZone { lastZone ?? .anywhere }
 
     public func process(_ frame: TouchFrame) -> [Gesture] {
         let touching = frame.touches.filter(\.isTouching)
@@ -434,6 +457,7 @@ public final class TapRecognizer: GestureRecognizer {
               spread <= landingSpread
         else {
             lastTap = nil // a touch that isn't a tap breaks the chain
+            lastZone = nil
             return []
         }
         let pressure: TapPressure = (sawButton || pressedAtLift) ? .firm : .light
@@ -444,6 +468,7 @@ public final class TapRecognizer: GestureRecognizer {
             if isBound(double) { fired.append(double) }
         }
         lastTap = (maxFingers, pressure, time)
+        lastZone = zoneSizes.zone(covering: Array(starts.values))
         return fired
     }
 

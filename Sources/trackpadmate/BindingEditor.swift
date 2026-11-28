@@ -12,6 +12,8 @@ struct BindingEditor: View {
     /// The furthest step reached: the step bar lets you jump back and forth up to it.
     @State private var reached: Int
     @State private var pickByHand = false
+    /// Where the gesture just performed happened: shown, but not bound (zones bind by config).
+    @State private var lastZone: TrackpadZone?
     @State private var teaching = false
     @State private var error: String?
     @Environment(\.dismiss) private var dismiss
@@ -120,6 +122,9 @@ struct BindingEditor: View {
                         Text("Recognized").font(.caption.weight(.semibold)).foregroundStyle(.green)
                         MiniTrackpad(gesture: gesture).scaleEffect(1.3).frame(width: 125, height: 84)
                         Text(gesture.description).font(.headline).multilineTextAlignment(.center)
+                        if let lastZone, lastZone != .anywhere {
+                            Text("in \(lastZone.description)").font(.headline).foregroundStyle(Theme.accent)
+                        }
                     }
                     .frame(width: 160)
                     .transition(.scale.combined(with: .opacity))
@@ -127,7 +132,7 @@ struct BindingEditor: View {
             }
             .animation(.easeOut(duration: 0.25), value: draft.gesture)
             .capturingTouches(store.lab, swipe: store.config.swipeThreshold, pinch: store.config.pinchThreshold)
-            .onAppear { store.lab.onGesture = { draft.record($0) } }
+            .onAppear { store.lab.onGesture = { gesture, zone in draft.record(gesture); lastZone = zone } }
             .onDisappear { store.lab.onGesture = nil }
 
             DisclosureGroup("Or pick it by hand", isExpanded: $pickByHand) {

@@ -129,12 +129,10 @@ if monitorStarted {
     log("Watching the trackpad button for tap gestures.")
     clickMonitor.fingers = { engine.activeFingers }
     clickMonitor.isPressBound = { fingers in
-        let trigger = Trigger(
-            gesture: .tap(fingers: fingers, taps: 1, pressure: .firm),
-            held: CGEventSource.flagsState(.combinedSessionState)
-        )
-        guard !engine.actions(for: trigger).isEmpty else { return false }
-        return engine.isExcluded?(trigger.description) != true
+        let gesture = Gesture.tap(fingers: fingers, taps: 1, pressure: .firm)
+        let held = CGEventSource.flagsState(.combinedSessionState)
+        guard engine.hasActions(gesture: gesture, held: held) else { return false }
+        return engine.isExcluded?(Trigger(gesture: gesture, held: held).description) != true
     }
     if debug { clickMonitor.onClick = { n, type, dropped in log("click fingers=\(n) type=\(type.rawValue) \(dropped ? "DROPPED" : "passed")") } }
     log("Swallowing native clicks replaced by a bound press.")
