@@ -7,13 +7,13 @@
   </defs>
   <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
   <rect x="24" y="24" width="80" height="80" rx="14" fill="none" stroke="#46537A" stroke-width="3"/>
-  <circle cx="68" cy="78" r="5" fill="none" stroke="#7AA2FF" stroke-opacity="0.2" stroke-width="1"/>
-  <circle cx="68" cy="78" r="3.5" fill="none" stroke="#7AA2FF" stroke-opacity="0.6" stroke-width="1"/>
-  <circle cx="80" cy="78" r="6.5" fill="none" stroke="#7AA2FF" stroke-opacity="0.2" stroke-width="1"/>
-  <circle cx="80" cy="78" r="4.5" fill="none" stroke="#7AA2FF" stroke-opacity="0.6" stroke-width="1"/>
-  <circle cx="94" cy="78" r="8" fill="none" stroke="#7AA2FF" stroke-opacity="0.2" stroke-width="1"/>
-  <circle cx="94" cy="78" r="5.5" fill="none" stroke="#7AA2FF" stroke-opacity="0.6" stroke-width="1"/>
-  <circle cx="68" cy="78" r="1.25" fill="#8AA9FF"/>
-  <circle cx="80" cy="78" r="1.75" fill="#8AA9FF"/>
-  <circle cx="94" cy="78" r="2.25" fill="#8AA9FF"/>
+  <circle cx="59" cy="78" r="6.5" fill="none" stroke="#7AA2FF" stroke-opacity="0.2" stroke-width="1"/>
+  <circle cx="59" cy="78" r="4.5" fill="none" stroke="#7AA2FF" stroke-opacity="0.6" stroke-width="1"/>
+  <circle cx="75" cy="78" r="8.5" fill="none" stroke="#7AA2FF" stroke-opacity="0.2" stroke-width="1"/>
+  <circle cx="75" cy="78" r="6" fill="none" stroke="#7AA2FF" stroke-opacity="0.6" stroke-width="1"/>
+  <circle cx="92" cy="78" r="10.4" fill="none" stroke="#7AA2FF" stroke-opacity="0.2" stroke-width="1"/>
+  <circle cx="92" cy="78" r="7.2" fill="none" stroke="#7AA2FF" stroke-opacity="0.6" stroke-width="1"/>
+  <circle cx="59" cy="78" r="1.6" fill="#8AA9FF"/>
+  <circle cx="75" cy="78" r="2.3" fill="#8AA9FF"/>
+  <circle cx="92" cy="78" r="2.9" fill="#8AA9FF"/>
 </svg>
