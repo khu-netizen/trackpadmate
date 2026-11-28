@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="trackpadmate concept: three taps, three sizes">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A3550"/>
+      <stop offset="1" stop-color="#151C2D"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
+  <rect x="24" y="24" width="80" height="80" rx="14" fill="none" stroke="#46537A" stroke-width="3"/>
+  <circle cx="60" cy="78" r="6" fill="none" stroke="#7AA2FF" stroke-opacity="0.25" stroke-width="1"/>
+  <circle cx="60" cy="78" r="4" fill="none" stroke="#7AA2FF" stroke-opacity="0.45" stroke-width="1.25"/>
+  <circle cx="74" cy="78" r="8.5" fill="none" stroke="#7AA2FF" stroke-opacity="0.25" stroke-width="1.25"/>
+  <circle cx="74" cy="78" r="6" fill="none" stroke="#7AA2FF" stroke-opacity="0.45" stroke-width="1.5"/>
+  <circle cx="88" cy="78" r="11" fill="none" stroke="#7AA2FF" stroke-opacity="0.25" stroke-width="1.5"/>
+  <circle cx="88" cy="78" r="8" fill="none" stroke="#7AA2FF" stroke-opacity="0.45" stroke-width="1.75"/>
+  <circle cx="60" cy="78" r="2.5" fill="#8AA9FF"/>
+  <circle cx="74" cy="78" r="4" fill="#8AA9FF"/>
+  <circle cx="88" cy="78" r="5.5" fill="#8AA9FF"/>
+</svg>

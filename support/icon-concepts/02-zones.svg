@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="trackpadmate concept: zones">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A3550"/>
+      <stop offset="1" stop-color="#151C2D"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
+  <rect x="24" y="24" width="80" height="80" rx="14" fill="none" stroke="#46537A" stroke-width="3"/>
+  <g fill="none" stroke="#7AA2FF" stroke-width="4" stroke-linecap="round">
+    <path d="M32 50 L32 38 Q32 32 38 32 L50 32"/>
+    <path d="M96 50 L96 38 Q96 32 90 32 L78 32"/>
+    <path d="M32 78 L32 90 Q32 96 38 96 L50 96"/>
+    <path d="M96 78 L96 90 Q96 96 90 96 L78 96"/>
+  </g>
+  <circle cx="64" cy="64" r="7" fill="#7AA2FF"/>
+</svg>

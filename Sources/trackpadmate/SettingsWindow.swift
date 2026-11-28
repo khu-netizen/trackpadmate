@@ -77,9 +77,10 @@ enum SettingsTab: CaseIterable {
         }
     }
 
-    var icon: String {
+    /// SF Symbol name, if the tab uses one: Bindings shows the app mark instead.
+    var icon: String? {
         switch self {
-        case .bindings: return "hand.draw"
+        case .bindings: return nil
         case .keys: return "keyboard"
         case .exclusions: return "nosign"
         case .advanced: return "slider.horizontal.3"
@@ -99,7 +100,12 @@ struct SettingsView: View {
                 ForEach(SettingsTab.allCases, id: \.self) { item in
                     Button { tab = item } label: {
                         VStack(spacing: 4) {
-                            Image(systemName: item.icon).font(.system(size: 18)).frame(height: 22)
+                            if let symbol = item.icon {
+                                Image(systemName: symbol).font(.system(size: 18)).frame(height: 22)
+                            } else {
+                                Image(nsImage: MenuBarIcon.image())
+                                    .resizable().frame(width: 20, height: 20)
+                            }
                             Text(item.title).font(.system(size: 12, weight: .medium))
                         }
                         .frame(minWidth: 64)

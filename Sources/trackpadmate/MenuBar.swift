@@ -53,13 +53,15 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     private func refreshIcon() {
         guard let button = item.button else { return }
-        let symbol = canPostEvents ? "hand.draw" : "exclamationmark.triangle"
-        if let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "TrackpadMate") {
+        if canPostEvents {
+            button.image = MenuBarIcon.image()
+            button.title = ""
+        } else if let image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: "TrackpadMate") {
             button.image = image
             button.title = ""
         } else {
             button.image = nil
-            button.title = "SK"
+            button.title = "TM"
         }
         button.appearsDisabled = !store.engine.isEnabled
         button.toolTip = "TrackpadMate: \(status)"
