@@ -8,6 +8,9 @@ struct SensitivityView: View {
     @ObservedObject var lab: TouchLab
     @State private var swipe: Double
     @State private var pinch: Double
+    @State private var corner: Double
+    @State private var topBottom: Double
+    @State private var sides: Double
     @State private var error: String?
 
     init(store: ConfigStore) {
@@ -15,6 +18,9 @@ struct SensitivityView: View {
         lab = store.lab
         _swipe = State(initialValue: store.config.swipeThreshold)
         _pinch = State(initialValue: store.config.pinchThreshold)
+        _corner = State(initialValue: store.config.cornerSize)
+        _topBottom = State(initialValue: store.config.edgeDepthTopBottom)
+        _sides = State(initialValue: store.config.edgeDepthSides)
     }
 
     var body: some View {
@@ -29,6 +35,7 @@ struct SensitivityView: View {
                 VStack(spacing: 14) {
                     slider("Swipe distance", value: $swipe, range: 0.04...0.25, low: "Hair trigger", high: "Long swipes only")
                     slider("Pinch distance", value: $pinch, range: 0.02...0.12, low: "Small pinch", high: "Big pinch")
+                    zonesCard
                 }
                 .frame(minWidth: 220, maxWidth: 300)
                 testArea
@@ -107,9 +114,52 @@ struct SensitivityView: View {
         }
     }
 
+    private var zonesCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            zoneSlider("Corners", value: $corner) {
+                if topBottom > corner { topBottom = corner }
+                if sides > corner { sides = corner }
+            }
+            zoneSlider("Top/bottom edges", value: $topBottom) {
+                if topBottom > corner { topBottom = corner }
+            }
+            zoneSlider("Side edges", value: $sides) {
+                if sides > corner { sides = corner }
+            }
+            Text("Sizes for zone bindings; edges stay within corners. The test pad draws them live.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(14)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.cardBorder))
+    }
+
+    private func zoneSlider(_ title: String, value: SwiftUI.Binding<Double>, clamp: (() -> Void)? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(title).font(.headline)
+                Spacer()
+                Text(String(format: "%.2f", value.wrappedValue))
+                    .font(.system(.body, design: .monospaced).weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+            }
+            Slider(value: value, in: 0.05...0.3, step: 0.01) { editing in
+                if !editing { save() }
+            }
+            .onChange(of: value.wrappedValue) { _ in
+                clamp?()
+                lab.setZoneSizes(TrackpadZoneSizes(corner: corner, topBottom: topBottom, sides: sides))
+            }
+            .accessibilityLabel(title)
+        }
+    }
+
     private func save() {
         // Slider steps are 0.01: keep the file free of 0.09000000000000001.
         let rounded = { (value: Double) in (value * 100).rounded() / 100 }
-        do { try store.setThresholds(swipe: rounded(swipe), pinch: rounded(pinch)) } catch { self.error = "\(error)" }
+        do {
+            try store.setThresholds(swipe: rounded(swipe), pinch: rounded(pinch))
+            try store.setZoneSizes(corner: rounded(corner), topBottom: rounded(topBottom), sides: rounded(sides))
+        } catch { self.error = "\(error)" }
     }
 }

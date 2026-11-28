@@ -25,11 +25,17 @@ final class TrackpadZoneTests: XCTestCase {
         XCTAssertEqual(sizes.zone(at: (0.5, 0.8)), .center)
     }
 
-    func testCornersWinOverStrips() {
-        // Inside the top strip's depth but the corner square: still the corner.
-        XCTAssertEqual(sizes.zone(at: (0.05, 0.92)), .topLeft)
-        // Inside the side strip but below the corner square, within the top band: the top.
-        XCTAssertEqual(sizes.zone(at: (0.05, 0.885)), .top)
+    func testStripsEndAtCorners() {
+        // Beside the corner square but inside the top band's depth: left, not top.
+        XCTAssertEqual(sizes.zone(at: (0.05, 0.85)), .left)
+        // Inside the top band and past the corner column: top.
+        XCTAssertEqual(sizes.zone(at: (0.15, 0.95)), .top)
+    }
+
+    func testAspectKeepsCornersSquare() {
+        // Same normalized spot: a corner on a square pad, the top strip on a wide one.
+        XCTAssertEqual(sizes.zone(at: (0.1, 0.95), aspect: 1), .topLeft)
+        XCTAssertEqual(sizes.zone(at: (0.1, 0.95), aspect: 1.6), .top)
     }
 
     func testCustomSizes() {
@@ -230,8 +236,8 @@ final class TrackpadZoneTests: XCTestCase {
         let binding = Binding(gesture: .tap(fingers: 1, taps: 1, pressure: .light), action: .key("v", modifiers: ["cmd"]), zone: .topLeft)
         XCTAssertEqual(try JSONDecoder().decode(Binding.self, from: JSONEncoder().encode(binding)), binding)
         let config = try JSONDecoder().decode(Config.self, from: Data(#"{"bindings":[]}"#.utf8))
-        XCTAssertEqual(config.cornerSize, 0.1)
-        XCTAssertEqual(config.edgeDepthTopBottom, 0.125)
+        XCTAssertEqual(config.cornerSize, 0.125)
+        XCTAssertEqual(config.edgeDepthTopBottom, 0.1)
         XCTAssertEqual(config.edgeDepthSides, 0.1)
     }
 }

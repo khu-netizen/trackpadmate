@@ -170,6 +170,19 @@ struct BindingEditor: View {
                 }
             }
             .pickerStyle(.segmented).labelsHidden()
+            if draft.kind != .pinch {
+                HStack {
+                    Text("Zone").font(.headline)
+                    Spacer()
+                    Picker("Zone", selection: $draft.zone) {
+                        ForEach(TrackpadZone.allCases, id: \.self) { zone in
+                            Text(zone == .anywhere ? "Anywhere" : zone.description.capitalized)
+                                .tag(Optional(zone))
+                        }
+                    }
+                    .pickerStyle(.menu).labelsHidden()
+                }
+            }
         }
         .onChange(of: draft.kind) { _ in
             // The picker offers 1 finger for taps only: leaving tap with 1 picked

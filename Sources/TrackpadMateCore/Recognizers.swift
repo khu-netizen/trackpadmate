@@ -155,7 +155,7 @@ public final class SwipeRecognizer: GestureRecognizer {
         if !earlyLift && (!known || active.count != fingerCount) {
             fingerCount = active.count
             starts = Dictionary(active.map { ($0.identifier, (x: $0.x, y: $0.y)) }, uniquingKeysWith: { first, _ in first })
-            startZone = zoneSizes.zone(covering: active.map { (x: $0.x, y: $0.y) })
+            startZone = zoneSizes.zone(covering: active.map { (x: $0.x, y: $0.y) }, aspect: frame.aspect)
             lifting = false
             travel = (0, 0)
             samples = [(frame.timestamp, 0, 0)]
@@ -428,7 +428,7 @@ public final class TapRecognizer: GestureRecognizer {
     public func process(_ frame: TouchFrame) -> [Gesture] {
         let touching = frame.touches.filter(\.isTouching)
         let pressed = isPressed()
-        guard !touching.isEmpty else { return finish(pressedAtLift: pressed, at: frame.timestamp) }
+        guard !touching.isEmpty else { return finish(pressedAtLift: pressed, at: frame.timestamp, aspect: frame.aspect) }
         if !active {
             active = true
             startTime = frame.timestamp
@@ -446,7 +446,7 @@ public final class TapRecognizer: GestureRecognizer {
         return []
     }
 
-    private func finish(pressedAtLift: Bool, at time: Double) -> [Gesture] {
+    private func finish(pressedAtLift: Bool, at time: Double, aspect: Double) -> [Gesture] {
         defer { reset() }
         guard active else { return [] }
         let landings = landedAt.values
@@ -468,7 +468,7 @@ public final class TapRecognizer: GestureRecognizer {
             if isBound(double) { fired.append(double) }
         }
         lastTap = (maxFingers, pressure, time)
-        lastZone = zoneSizes.zone(covering: Array(starts.values))
+        lastZone = zoneSizes.zone(covering: Array(starts.values), aspect: aspect)
         return fired
     }
 

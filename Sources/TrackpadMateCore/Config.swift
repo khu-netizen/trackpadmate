@@ -53,11 +53,11 @@ public struct Config: Codable, Equatable {
     /// Swallow scroll events while this many fingers (or more) touch the trackpad, so a swipe
     /// doesn't also scroll the window underneath. 0 turns it off.
     public var blockScrollWithFingers: Int
-    /// Corner-zone squares' edge, in normalized trackpad units.
+    /// Corner-zone squares' edge, as a fraction of the pad's height.
     public var cornerSize: Double
-    /// Top/bottom edge strips' depth, in normalized trackpad units.
+    /// Top/bottom edge strips' depth, as a fraction of the pad's height.
     public var edgeDepthTopBottom: Double
-    /// Left/right edge strips' depth, in normalized trackpad units.
+    /// Side edge strips' depth, as a fraction of the pad's height (proportionally narrower).
     public var edgeDepthSides: Double
     /// Corner/edge sizes as the recognizers take them.
     public var zoneSizes: TrackpadZoneSizes { TrackpadZoneSizes(corner: cornerSize, topBottom: edgeDepthTopBottom, sides: edgeDepthSides) }
@@ -75,7 +75,7 @@ public struct Config: Codable, Equatable {
 
     public init(
         swipeThreshold: Double = 0.12, pinchThreshold: Double = 0.05, blockScrollWithFingers: Int = 3,
-        cornerSize: Double = 0.1, edgeDepthTopBottom: Double = 0.125, edgeDepthSides: Double = 0.1,
+        cornerSize: Double = 0.125, edgeDepthTopBottom: Double = 0.1, edgeDepthSides: Double = 0.1,
         bindings: [Binding], remaps: [KeyRemap] = [], exclusions: [Exclusion] = [], menuBarIcon: Bool = true, dockIcon: Bool = false, editor: String? = nil
     ) {
         self.remaps = remaps
@@ -99,8 +99,8 @@ public struct Config: Codable, Equatable {
         swipeThreshold = try c.decodeIfPresent(Double.self, forKey: .swipeThreshold) ?? 0.12
         pinchThreshold = try c.decodeIfPresent(Double.self, forKey: .pinchThreshold) ?? 0.05
         blockScrollWithFingers = try c.decodeIfPresent(Int.self, forKey: .blockScrollWithFingers) ?? 3
-        cornerSize = try c.decodeIfPresent(Double.self, forKey: .cornerSize) ?? 0.1
-        edgeDepthTopBottom = try c.decodeIfPresent(Double.self, forKey: .edgeDepthTopBottom) ?? 0.125
+        cornerSize = try c.decodeIfPresent(Double.self, forKey: .cornerSize) ?? 0.125
+        edgeDepthTopBottom = try c.decodeIfPresent(Double.self, forKey: .edgeDepthTopBottom) ?? 0.1
         edgeDepthSides = try c.decodeIfPresent(Double.self, forKey: .edgeDepthSides) ?? 0.1
         bindings = try c.decode([Binding].self, forKey: .bindings)
         remaps = try c.decodeIfPresent([KeyRemap].self, forKey: .remaps) ?? []

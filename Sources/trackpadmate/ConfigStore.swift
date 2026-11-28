@@ -135,6 +135,22 @@ final class ConfigStore: ObservableObject {
         config = next
     }
 
+    func setZoneSizes(corner: Double, topBottom: Double, sides: Double) throws {
+        try checkForOutsideEdits()
+        var next = config
+        next.cornerSize = corner
+        next.edgeDepthTopBottom = topBottom
+        next.edgeDepthSides = sides
+        guard next != config else { return }
+        try engine.reload(next)
+        try ensureFile()
+        // Only the ones that moved: the others may not be in the file at all.
+        if corner != config.cornerSize { try Config.update(.cornerSize, to: corner, at: url) }
+        if topBottom != config.edgeDepthTopBottom { try Config.update(.edgeDepthTopBottom, to: topBottom, at: url) }
+        if sides != config.edgeDepthSides { try Config.update(.edgeDepthSides, to: sides, at: url) }
+        config = next
+    }
+
     func setEditor(_ name: String?) throws {
         try checkForOutsideEdits()
         try ensureFile()

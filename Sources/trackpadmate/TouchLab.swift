@@ -40,7 +40,9 @@ final class TouchLab: ObservableObject {
     private var longestSwipe = 0.0
     /// Corner/edge sizes as drawn and recognized here: always the engine's, so the test
     /// view matches what the bindings answer to.
-    var zoneSizes = TrackpadZoneSizes()
+    @Published var zoneSizes = TrackpadZoneSizes()
+    /// The pad's width over height, from the frames: horizontal zone extents scale by it.
+    var padAspect = 1.0
 
     init(engine: Engine) {
         self.engine = engine
@@ -63,6 +65,14 @@ final class TouchLab: ObservableObject {
         self.pinch = PinchRecognizer(threshold: pinch)
         self.tap = TapRecognizer(isPressed: engine.buttonPressed ?? { false })
         syncZoneSizes()
+    }
+
+    /// Zone sizes for recognition and drawing, e.g. while a slider moves. Unlike
+    /// setThresholds this keeps the recognizers: sizes don't disturb a gesture in progress.
+    func setZoneSizes(_ sizes: TrackpadZoneSizes) {
+        zoneSizes = sizes
+        swipe.zoneSizes = sizes
+        tap.zoneSizes = sizes
     }
 
     /// Starts capturing for one more view; the engine goes back to normal when the last one stops.
@@ -92,6 +102,7 @@ final class TouchLab: ObservableObject {
 
     private func process(_ frame: TouchFrame) {
         guard users > 0 else { return }
+        padAspect = frame.aspect
         onFrame?(frame)
         let emitted = [
             swipe.process(frame).map { (gesture: $0, zone: swipe.zone(for: $0)) },
@@ -174,18 +185,20 @@ struct LiveTrackpad<Idle: View>: View {
     /// (view origin is top-left, the pad's top). The zone of the gesture that just fired stands out.
     private func zoneOverlay(in size: CGSize) -> some View {
         let sizes = lab.zoneSizes
+        let a = max(lab.padAspect, 0.01)
         let w = size.width, h = size.height
-        let cx = sizes.corner * w, cy = sizes.corner * h
-        let tb = sizes.topBottom * h, sd = sizes.sides * w
+        let cx = sizes.corner / a * w, cy = sizes.corner * h
+        let tb = sizes.topBottom * h, sd = sizes.sides / a * w
+        // Strips end at the corner squares, like the classifier: nothing overlaps.
         return Group {
+            zoneBlock(.top, x: cx, y: 0, w: w - 2 * cx, h: tb)
+            zoneBlock(.bottom, x: cx, y: h - tb, w: w - 2 * cx, h: tb)
+            zoneBlock(.left, x: 0, y: cy, w: sd, h: h - 2 * cy)
+            zoneBlock(.right, x: w - sd, y: cy, w: sd, h: h - 2 * cy)
             zoneBlock(.topLeft, x: 0, y: 0, w: cx, h: cy)
             zoneBlock(.topRight, x: w - cx, y: 0, w: cx, h: cy)
             zoneBlock(.bottomLeft, x: 0, y: h - cy, w: cx, h: cy)
             zoneBlock(.bottomRight, x: w - cx, y: h - cy, w: cx, h: cy)
-            zoneBlock(.top, x: cx, y: 0, w: w - 2 * cx, h: tb)
-            zoneBlock(.bottom, x: cx, y: h - tb, w: w - 2 * cx, h: tb)
-            zoneBlock(.left, x: 0, y: tb, w: sd, h: h - 2 * tb)
-            zoneBlock(.right, x: w - sd, y: tb, w: sd, h: h - 2 * tb)
         }
     }
 
@@ -196,6 +209,7 @@ struct LiveTrackpad<Idle: View>: View {
         }()
         return Rectangle()
             .fill(Theme.accent.opacity(active ? 0.3 : 0.08))
+            .overlay(Rectangle().strokeBorder(Theme.accent.opacity(active ? 0.9 : 0.3), lineWidth: 1))
             .frame(width: w, height: h)
             .position(x: x + w / 2, y: y + h / 2)
     }
