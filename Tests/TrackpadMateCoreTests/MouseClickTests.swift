@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import SwipeKeyCore
+@testable import TrackpadMateCore
 
 /// Middle-click (and friends) posted where the cursor is, for bound presses.
 final class MouseClickTests: XCTestCase {

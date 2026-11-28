@@ -1,5 +1,5 @@
 import SwiftUI
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// The Keys tab: one card per key remap, add / edit in a sheet, delete with undo.
 struct KeysView: View {

@@ -1,5 +1,5 @@
 import SwiftUI
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// The Sensitivity tab: two thresholds, and a test area with the real fingers and a bar that
 /// fills toward the threshold. Nothing fires while testing; the thresholds save when a slider is let go.

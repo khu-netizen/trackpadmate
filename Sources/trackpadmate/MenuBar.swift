@@ -1,5 +1,5 @@
 import AppKit
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// The icon in the menu bar and its menu: status, pause, last gesture, bindings, config and log.
 /// The menu is rebuilt each time it opens, so it always shows the current state.

@@ -1,5 +1,5 @@
 import XCTest
-@testable import SwipeKeyCore
+@testable import TrackpadMateCore
 
 /// Mathias's bindings (gestures only; the actions don't matter here).
 let mathiasBindings: [Binding] = [

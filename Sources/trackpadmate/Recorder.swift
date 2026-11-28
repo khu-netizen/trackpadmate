@@ -1,5 +1,5 @@
 import Foundation
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// `trackpadmate --record <dir>`: guides through a few gestures and saves each one's raw frames as a
 /// trace, for the recognition tests. Runs no engine, so nothing is pressed.

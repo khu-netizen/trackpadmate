@@ -1,5 +1,5 @@
 import Foundation
-@testable import SwipeKeyCore
+@testable import TrackpadMateCore
 
 /// The swipe recognizer as it was before step 1 (commit cdea72f), frozen: it checks that the
 /// frames rebuilt from the probe log give what the probe saw at the time.

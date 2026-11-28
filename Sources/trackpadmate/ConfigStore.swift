@@ -1,6 +1,6 @@
 import AppKit
 import Combine
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// The config as the menu and the settings window see it. Every change is written to the file
 /// (only the key that changed) and applied to the engine right away.

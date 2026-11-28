@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import SwipeKeyCore
+@testable import TrackpadMateCore
 
 private struct Keys: KeyboardLayout {
     func keyCode(for character: Character) -> CGKeyCode? { ["@": 10, "a": 12, "b": 11, "c": 8][character] }

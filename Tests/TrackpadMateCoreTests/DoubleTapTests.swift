@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import SwipeKeyCore
+@testable import TrackpadMateCore
 
 /// A French AZERTY Mac: "@" is the key left of "&" (key code 10), typed without Shift.
 private struct AtLayout: KeyboardLayout {

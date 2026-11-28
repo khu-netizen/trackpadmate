@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import SwipeKeyCore
+@testable import TrackpadMateCore
 
 final class SwipeRecognizerTests: XCTestCase {
     /// Each frame 0.25 s after the last: past the finger-count settle, so these tests check

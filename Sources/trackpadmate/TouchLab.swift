@@ -1,7 +1,7 @@
 import AppKit
 import Combine
 import SwiftUI
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// The trackpad as the settings window sees it: where the fingers are, how close the movement
 /// is to firing, and the gesture it fires, with the thresholds being tuned. While a view uses
@@ -14,7 +14,7 @@ final class TouchLab: ObservableObject {
     }
 
     enum Outcome: Equatable {
-        case fired(SwipeKeyCore.Gesture)
+        case fired(TrackpadMateCore.Gesture)
         case tooShort(traveled: Double, needed: Double)
         /// Far enough but not a swipe: slow or long (a scroll), diagonal, or fingers apart.
         case notQuick
@@ -27,7 +27,7 @@ final class TouchLab: ObservableObject {
     @Published private(set) var outcome: Outcome?
 
     /// Called with each gesture recognized while capturing (on the main queue).
-    var onGesture: ((SwipeKeyCore.Gesture) -> Void)?
+    var onGesture: ((TrackpadMateCore.Gesture) -> Void)?
     /// Called with every frame while capturing (on the main queue), e.g. to teach a gesture.
     var onFrame: ((TouchFrame) -> Void)?
 

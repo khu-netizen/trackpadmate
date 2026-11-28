@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import SwipeKeyCore
+@testable import TrackpadMateCore
 
 /// Light taps (no button) and presses (button down): short, still, landing together.
 final class TapRecognizerTests: XCTestCase {

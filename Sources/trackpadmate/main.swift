@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import SwipeKeyCore
+import TrackpadMateCore
 
 let usage = """
 usage: trackpadmate [--config <path>] [--debug] [--print-default-config] [--record <dir>] [--probe-clicks]

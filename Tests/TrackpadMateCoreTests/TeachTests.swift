@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import SwipeKeyCore
+@testable import TrackpadMateCore
 
 private let up3 = Gesture.swipe(fingers: 3, direction: .up)
 private let left2 = Gesture.swipe(fingers: 2, direction: .left)

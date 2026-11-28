@@ -1,8 +1,8 @@
 import SwiftUI
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// SwiftUI has its own `Binding`: the config's is spelled out here.
-typealias KeyBinding = SwipeKeyCore.Binding
+typealias KeyBinding = TrackpadMateCore.Binding
 
 /// The Bindings tab: one card per binding, add / edit in a sheet, delete with undo.
 struct BindingsView: View {
@@ -208,7 +208,7 @@ struct KeyCap: View {
 
 /// A small trackpad with the gesture's fingers sliding or pinching on a loop.
 struct MiniTrackpad: View {
-    let gesture: SwipeKeyCore.Gesture
+    let gesture: TrackpadMateCore.Gesture
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

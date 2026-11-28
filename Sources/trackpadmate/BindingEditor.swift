@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import SwipeKeyCore
+import TrackpadMateCore
 
 struct BindingEditor: View {
     @ObservedObject var store: ConfigStore

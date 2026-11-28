@@ -315,13 +315,13 @@ These recipes can also be made in Settings → *Keys*. `remaps` sits next to `bi
 
 ## Extend it
 
-- **A new action** (open a URL, run a Shortcut): a case in `ActionSpec` and a type that conforms to `Action`, in [`Actions.swift`](Sources/SwipeKeyCore/Actions.swift).
-- **A new gesture** (multi-tap sequences, drawn shapes): a case in [`Gesture`](Sources/SwipeKeyCore/Gesture.swift), a `GestureRecognizer` in [`Recognizers.swift`](Sources/SwipeKeyCore/Recognizers.swift), and one line in `Engine.init`. Recognizers are plain classes fed with touch frames, so they are tested without a trackpad.
+- **A new action** (open a URL, run a Shortcut): a case in `ActionSpec` and a type that conforms to `Action`, in [`Actions.swift`](Sources/TrackpadMateCore/Actions.swift).
+- **A new gesture** (multi-tap sequences, drawn shapes): a case in [`Gesture`](Sources/TrackpadMateCore/Gesture.swift), a `GestureRecognizer` in [`Recognizers.swift`](Sources/TrackpadMateCore/Recognizers.swift), and one line in `Engine.init`. Recognizers are plain classes fed with touch frames, so they are tested without a trackpad.
 
 ## Repository
 
 - `Sources/CMultitouch/`: the C bridge that loads `MultitouchSupport` and forwards touch frames.
-- `Sources/SwipeKeyCore/`: gestures, recognizers, actions, config and the engine.
+- `Sources/TrackpadMateCore/`: gestures, recognizers, actions, config and the engine.
 - `Sources/trackpadmate/`: the command-line entry point.
 - `support/`: the app's `Info.plist` and the LaunchAgent template.
 - `Tests/`: unit tests for recognition and config.

@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// The Exclusions tab: apps and websites where shortcuts stay quiet.
 struct ExclusionsView: View {

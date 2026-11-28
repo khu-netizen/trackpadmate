@@ -1,19 +1,19 @@
 import AppKit
 import SwiftUI
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// Teaches a gesture from five examples, like enrolling a fingerprint: a ring fills one segment
 /// per good example, a wrong one says why. Nothing fires meanwhile (the window captures the pad).
 struct TeachView: View {
     @ObservedObject var store: ConfigStore
-    let gesture: SwipeKeyCore.Gesture
+    let gesture: TrackpadMateCore.Gesture
     /// The taught value, or nil when the global one is kept.
     let onUse: (Double?) -> Void
     @State private var session: TeachSession
     @State private var feedback: TeachSession.Feedback?
     @Environment(\.dismiss) private var dismiss
 
-    init(store: ConfigStore, gesture: SwipeKeyCore.Gesture, onUse: @escaping (Double?) -> Void) {
+    init(store: ConfigStore, gesture: TrackpadMateCore.Gesture, onUse: @escaping (Double?) -> Void) {
         self.store = store
         self.gesture = gesture
         self.onUse = onUse

@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import SwipeKeyCore
+@testable import TrackpadMateCore
 
 /// The button-state stream behind tap-vs-press: a touch with the button down is a press.
 final class ClickStateTests: XCTestCase {

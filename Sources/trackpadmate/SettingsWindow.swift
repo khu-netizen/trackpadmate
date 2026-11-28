@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// The "TrackpadMate Settings…" window. One instance, reused: closing only hides it.
 final class SettingsWindow {

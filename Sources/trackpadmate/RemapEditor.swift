@@ -1,5 +1,5 @@
 import SwiftUI
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// The sheet that adds or edits a key remap: the key, what it becomes, review.
 struct RemapEditor: View {

@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import SwipeKeyCore
+@testable import TrackpadMateCore
 
 /// Builds touch frames on a clock, for the recognition rules that depend on time.
 struct Hand {

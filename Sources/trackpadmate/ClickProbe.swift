@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-import SwipeKeyCore
+import TrackpadMateCore
 
 /// `trackpadmate --probe-clicks`: prints each touch session with whether the button was down
 /// during it (PRESS) or not (TAP), to prove tap-vs-press fusion works before building on it.
