@@ -141,6 +141,27 @@ final class TrackpadZoneTests: XCTestCase {
         wait(for: [fired], timeout: 1)
     }
 
+    func testEngineZonesLeftRightCenterTaps() throws {
+        let one = Gesture.tap(fingers: 1, taps: 1, pressure: .light)
+        let engine = try Engine(
+            config: Config(bindings: [Binding(gesture: one, action: harmless)]),
+            heldModifiers: { [] }, buttonPressed: { false }
+        )
+        var zones: [TrackpadZone] = []
+        let done = expectation(description: "three taps fire")
+        done.expectedFulfillmentCount = 3
+        engine.onGesture = { trigger in
+            zones.append(trigger.zone)
+            XCTAssertFalse(engine.actions(for: trigger).isEmpty)
+            done.fulfill()
+        }
+        for frame in tap(at: 0.05, y: 0.5, start: 0) { engine.handle(frame, device: 1) }
+        for frame in tap(at: 0.95, y: 0.5, start: 1) { engine.handle(frame, device: 1) }
+        for frame in tap(at: 0.5, y: 0.5, start: 2) { engine.handle(frame, device: 1) }
+        wait(for: [done], timeout: 1)
+        XCTAssertEqual(zones, [.left, .right, .center])
+    }
+
     func testPinchZoneIsRefused() {
         XCTAssertThrowsError(try Engine(config: Config(bindings: [
             Binding(gesture: .pinch(fingers: 2, direction: .in), action: harmless, zone: .top),
@@ -169,6 +190,40 @@ final class TrackpadZoneTests: XCTestCase {
             Trigger(gesture: .swipe(fingers: 3, direction: .up), held: [], zone: .left).description,
             "3-finger swipe up in left"
         )
+    }
+
+    func testDraftPreservesZone() {
+        let zoned = Binding(gesture: .tap(fingers: 1, taps: 2, pressure: .light), action: .key("left", modifiers: []), zone: .left)
+        XCTAssertEqual(BindingDraft(zoned).binding?.zone, .left)
+    }
+
+    func testRecordKeepsEdgeZone() {
+        var draft = BindingDraft()
+        draft.record(.tap(fingers: 1, taps: 2, pressure: .light), zone: .left)
+        XCTAssertEqual(draft.zone, .left)
+        XCTAssertEqual(draft.gesture, .tap(fingers: 1, taps: 2, pressure: .light))
+    }
+
+    func testRecordCenterStaysUnzoned() {
+        var draft = BindingDraft()
+        draft.record(.tap(fingers: 1, taps: 1, pressure: .light), zone: .center)
+        XCTAssertNil(draft.zone)
+    }
+
+    func testRecordPinchDropsZone() {
+        var draft = BindingDraft()
+        draft.record(.pinch(fingers: 2, direction: .in), zone: .topLeft)
+        XCTAssertNil(draft.zone)
+    }
+
+    func testZonedBindingsCoexistByZone() {
+        let double = Gesture.tap(fingers: 1, taps: 2, pressure: .light)
+        let left = Binding(gesture: double, action: .key("left", modifiers: []), zone: .left)
+        let right = Binding(gesture: double, action: .key("right", modifiers: []), zone: .right)
+        XCTAssertNil(BindingEdits.clash(with: right, editing: nil, in: [left]))
+        XCTAssertEqual(BindingEdits.save(right, editing: nil, in: [left]), [left, right])
+        let leftAgain = Binding(gesture: double, action: .key("tab", modifiers: []), zone: .left)
+        XCTAssertEqual(BindingEdits.clash(with: leftAgain, editing: nil, in: [left]), 0)
     }
 
     func testBindingCodableWithZone() throws {

@@ -12,7 +12,7 @@ struct BindingEditor: View {
     /// The furthest step reached: the step bar lets you jump back and forth up to it.
     @State private var reached: Int
     @State private var pickByHand = false
-    /// Where the gesture just performed happened: shown, but not bound (zones bind by config).
+    /// Where the gesture just performed happened: recorded into the binding below.
     @State private var lastZone: TrackpadZone?
     @State private var teaching = false
     @State private var error: String?
@@ -132,7 +132,7 @@ struct BindingEditor: View {
             }
             .animation(.easeOut(duration: 0.25), value: draft.gesture)
             .capturingTouches(store.lab, swipe: store.config.swipeThreshold, pinch: store.config.pinchThreshold)
-            .onAppear { store.lab.onGesture = { gesture, zone in draft.record(gesture); lastZone = zone } }
+            .onAppear { store.lab.onGesture = { gesture, zone in draft.record(gesture, zone: zone); lastZone = zone } }
             .onDisappear { store.lab.onGesture = nil }
 
             DisclosureGroup("Or pick it by hand", isExpanded: $pickByHand) {

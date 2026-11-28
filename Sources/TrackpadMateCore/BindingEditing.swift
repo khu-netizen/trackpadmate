@@ -13,6 +13,7 @@ public struct BindingDraft: Equatable {
     public var pinch: PinchDirection?
     public var pressure: TapPressure?
     public var taps = 1
+    public var zone: TrackpadZone?
     public var actionKind = ActionKind.shortcut
     public var clickButton = MouseButton.middle
     public var key: String?
@@ -27,6 +28,7 @@ public struct BindingDraft: Equatable {
 
     public init(_ binding: Binding) {
         record(binding.gesture)
+        zone = binding.zone
         switch binding.action {
         case let .key(key, modifiers):
             self.key = key
@@ -52,13 +54,16 @@ public struct BindingDraft: Equatable {
     /// The taught distance, if it was taught on the gesture now chosen.
     public var taughtThreshold: Double? { taughtFor == gesture ? threshold : nil }
 
-    /// Takes a gesture done on the trackpad (or picked by hand).
-    public mutating func record(_ gesture: Gesture) {
+    /// Takes a gesture done on the trackpad (or picked by hand), and where it happened.
+    /// A gesture done in the center binds everywhere, as before; pinches never take zones.
+    public mutating func record(_ gesture: Gesture, zone: TrackpadZone? = nil) {
         switch gesture {
         case let .swipe(fingers, direction): (kind, self.fingers, self.direction) = (.swipe, fingers, direction)
         case let .pinch(fingers, direction): (kind, self.fingers, pinch) = (.pinch, fingers, direction)
         case let .tap(fingers, taps, pressure): (kind, self.fingers, self.taps, self.pressure) = (.tap, fingers, taps, pressure)
         }
+        if case .pinch = gesture { self.zone = nil }
+        else { self.zone = zone == .center ? nil : zone }
     }
 
     public var gesture: Gesture? {
@@ -97,7 +102,7 @@ public struct BindingDraft: Equatable {
     /// The finished binding, or nil while a part is missing or invalid.
     public var binding: Binding? {
         guard let gesture, let action, actionError == nil else { return nil }
-        return Binding(gesture: gesture, holding: KeyCodes.orderedModifiers(holding), action: action, threshold: taughtThreshold)
+        return Binding(gesture: gesture, holding: KeyCodes.orderedModifiers(holding), action: action, threshold: taughtThreshold, zone: kind == .pinch ? nil : zone)
     }
 }
 
